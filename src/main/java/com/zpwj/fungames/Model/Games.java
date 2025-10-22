@@ -13,6 +13,4 @@ public class Games {
     private int id;
     private String title;
     private String description;
-    private int rating;
-    private String category;
 }

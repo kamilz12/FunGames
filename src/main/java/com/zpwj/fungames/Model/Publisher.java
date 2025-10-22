@@ -12,5 +12,4 @@ import lombok.Setter;
 public class Publisher {
     int id;
     String name;
-
 }
