@@ -1,0 +1,18 @@
+services:
+  postgres-db:
+    image: postgres:16
+    container_name: fungames_postgres
+    
+    environment:
+      POSTGRES_USER: fungames_user
+      POSTGRES_PASSWORD: fungames_pass
+      POSTGRES_DB: fungames_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:
