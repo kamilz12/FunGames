@@ -1,5 +1,5 @@
 ✓ Utworzyć repozytoria dla platforms publisher genres review.
-Stworzyć serwisy do nich platform itp.
+✓ Stworzyć serwisy do nich platform itp.
 Dodać kontrolery REST do zarządzania tymi encjami.
 Powiazac usera z review (na końcu).
 
