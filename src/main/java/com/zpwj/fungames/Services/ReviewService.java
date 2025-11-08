@@ -1,7 +1,9 @@
 package com.zpwj.fungames.Services;
 
 import com.zpwj.fungames.Model.Review;
+import com.zpwj.fungames.Model.User;
 import com.zpwj.fungames.Repository.ReviewRepository;
+import com.zpwj.fungames.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +15,7 @@ import java.util.Optional;
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
+    private final UserRepository userRepository;
 
     public List<Review> getAllReviews() {
         return reviewRepository.findAll();
@@ -30,7 +33,15 @@ public class ReviewService {
         return reviewRepository.findByRatingLessThanEqual(maxRating);
     }
 
-    public Review createReview(String name, float rating) {
+    public List<Review> getReviewsByUserId(Long userId) {
+        return reviewRepository.findByUserId(userId);
+    }
+
+    public List<Review> getReviewsByUsername(String username) {
+        return reviewRepository.findByUserUsername(username);
+    }
+
+    public Review createReview(String name, float rating, Long userId) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa recenzji nie może być pusta!");
         }
@@ -39,15 +50,23 @@ public class ReviewService {
             throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
         }
 
+        if (userId == null) {
+            throw new IllegalArgumentException("ID użytkownika nie może być puste!");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
+
         Review review = Review.builder()
                 .name(name.trim())
                 .rating(rating)
+                .user(user)
                 .build();
 
         return reviewRepository.save(review);
     }
 
-    public Review updateReview(Long id, String name, float rating) {
+    public Review updateReview(Long id, String name, float rating, Long userId) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!"));
 
@@ -61,6 +80,14 @@ public class ReviewService {
 
         review.setName(name.trim());
         review.setRating(rating);
+
+        // Jeśli podano userId, zaktualizuj użytkownika
+        if (userId != null) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
+            review.setUser(user);
+        }
+
         return reviewRepository.save(review);
     }
 
