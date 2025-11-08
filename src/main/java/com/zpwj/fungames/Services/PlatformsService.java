@@ -31,8 +31,8 @@ public class PlatformsService {
             throw new IllegalArgumentException("Nazwa platformy nie może być pusta!");
         }
 
-        if (platformsRepository.existsByName(name)) {
-            throw new IllegalArgumentException("Platforma o nazwie '" + name + "' już istnieje!");
+        if (platformsRepository.existsByName(name.trim())) {
+            throw new IllegalArgumentException("Platforma o nazwie '" + name.trim() + "' już istnieje!");
         }
 
         Platforms platform = Platforms.builder()
@@ -51,7 +51,7 @@ public class PlatformsService {
         }
 
         // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tej samej platformy)
-        platformsRepository.findByName(name).ifPresent(existing -> {
+        platformsRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new IllegalArgumentException("Platforma o nazwie '" + name + "' już istnieje!");
             }

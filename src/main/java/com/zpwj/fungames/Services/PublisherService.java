@@ -31,8 +31,8 @@ public class PublisherService {
             throw new IllegalArgumentException("Nazwa wydawcy nie może być pusta!");
         }
 
-        if (publisherRepository.existsByName(name)) {
-            throw new IllegalArgumentException("Wydawca o nazwie '" + name + "' już istnieje!");
+        if (publisherRepository.existsByName(name.trim())) {
+            throw new IllegalArgumentException("Wydawca o nazwie '" + name.trim() + "' już istnieje!");
         }
 
         Publisher publisher = Publisher.builder()
@@ -51,7 +51,7 @@ public class PublisherService {
         }
 
         // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tego samego wydawcy)
-        publisherRepository.findByName(name).ifPresent(existing -> {
+        publisherRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new IllegalArgumentException("Wydawca o nazwie '" + name + "' już istnieje!");
             }
