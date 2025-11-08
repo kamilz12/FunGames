@@ -31,8 +31,8 @@ public class GenresService {
             throw new IllegalArgumentException("Nazwa gatunku nie może być pusta!");
         }
 
-        if (genresRepository.existsByName(name)) {
-            throw new IllegalArgumentException("Gatunek o nazwie '" + name + "' już istnieje!");
+        if (genresRepository.existsByName(name.trim())) {
+            throw new IllegalArgumentException("Gatunek o nazwie '" + name.trim() + "' już istnieje!");
         }
 
         Genres genre = Genres.builder()
@@ -51,9 +51,9 @@ public class GenresService {
         }
 
         // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tego samego gatunku)
-        genresRepository.findByName(name).ifPresent(existing -> {
+        genresRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
-                throw new IllegalArgumentException("Gatunek o nazwie '" + name + "' już istnieje!");
+                throw new IllegalArgumentException("Gatunek o nazwie '" + name.trim() + "' już istnieje!");
             }
         });
 
