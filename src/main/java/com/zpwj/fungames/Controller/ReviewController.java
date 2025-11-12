@@ -27,7 +27,7 @@ public class ReviewController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getReviewById(@PathVariable Long id) {
         return reviewService.getReviewById(id)
-                .map(ResponseEntity::ok)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElseGet(() -> {
                     Map<String, String> error = new HashMap<>();
                     error.put("error", "Recenzja o id " + id + " nie istnieje!");
@@ -44,6 +44,18 @@ public class ReviewController {
     @GetMapping("/rating/max")
     public ResponseEntity<List<Review>> getReviewsByMaxRating(@RequestParam float rating) {
         List<Review> reviews = reviewService.getReviewsByMaxRating(rating);
+        return ResponseEntity.ok(reviews);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Review>> getReviewsByUserId(@PathVariable Long userId) {
+        List<Review> reviews = reviewService.getReviewsByUserId(userId);
+        return ResponseEntity.ok(reviews);
+    }
+
+    @GetMapping("/user/username/{username}")
+    public ResponseEntity<List<Review>> getReviewsByUsername(@PathVariable String username) {
+        List<Review> reviews = reviewService.getReviewsByUsername(username);
         return ResponseEntity.ok(reviews);
     }
 
@@ -64,6 +76,18 @@ public class ReviewController {
             }
 
             Review review = reviewService.createReview(name, rating);
+            // Pobierz userId z żądania
+            Long userId = null;
+            Object userIdObj = request.get("userId");
+            if (userIdObj instanceof Integer) {
+                userId = ((Integer) userIdObj).longValue();
+            } else if (userIdObj instanceof Long) {
+                userId = (Long) userIdObj;
+            } else if (userIdObj != null) {
+                userId = Long.parseLong(userIdObj.toString());
+            }
+
+            Review review = reviewService.createReview(name, rating, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(review);
         } catch (IllegalArgumentException e) {
             Map<String, String> error = new HashMap<>();
@@ -93,6 +117,18 @@ public class ReviewController {
             }
 
             Review review = reviewService.updateReview(id, name, rating);
+            // Pobierz userId z żądania (opcjonalne przy aktualizacji)
+            Long userId = null;
+            Object userIdObj = request.get("userId");
+            if (userIdObj instanceof Integer) {
+                userId = ((Integer) userIdObj).longValue();
+            } else if (userIdObj instanceof Long) {
+                userId = (Long) userIdObj;
+            } else if (userIdObj != null) {
+                userId = Long.parseLong(userIdObj.toString());
+            }
+
+            Review review = reviewService.updateReview(id, name, rating, userId);
             return ResponseEntity.ok(review);
         } catch (IllegalArgumentException e) {
             Map<String, String> error = new HashMap<>();
