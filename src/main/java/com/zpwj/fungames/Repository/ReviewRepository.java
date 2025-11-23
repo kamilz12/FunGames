@@ -12,8 +12,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findByRatingGreaterThanEqual(float rating);
 
     List<Review> findByRatingLessThanEqual(float rating);
-
-    // Wyszukiwanie recenzji według użytkownika
     List<Review> findByUserId(Long userId);
 
     List<Review> findByUserUsername(String username);
