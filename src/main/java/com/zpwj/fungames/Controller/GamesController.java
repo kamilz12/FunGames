@@ -1,15 +1,19 @@
 package com.zpwj.fungames.Controller;
 
 import com.zpwj.fungames.Model.Games;
+import com.zpwj.fungames.Model.User;
 import com.zpwj.fungames.Services.GamesService;
+import com.zpwj.fungames.Services.UserGameService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -18,6 +22,7 @@ import java.util.Map;
 public class GamesController {
 
     private final GamesService gamesService;
+    private final UserGameService userGameService;
 
     @GetMapping
     public ResponseEntity<?> search(
@@ -98,6 +103,72 @@ public class GamesController {
             Map<String, String> error = new HashMap<>();
             error.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        }
+    }
+
+    /**
+     * Pobiera gry z biblioteki zalogowanego użytkownika
+     */
+    @GetMapping("/my-games")
+    public ResponseEntity<?> getMyGames(@AuthenticationPrincipal User user) {
+        try {
+            List<Games> games = userGameService.getUserGames(user.getId());
+            return ResponseEntity.ok(games);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Wystąpił błąd podczas pobierania gier: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+    /**
+     * Dodaje grę do biblioteki zalogowanego użytkownika
+     */
+    @PostMapping("/{gameId}/add-to-library")
+    public ResponseEntity<?> addGameToLibrary(@PathVariable Long gameId, @AuthenticationPrincipal User user) {
+        try {
+            userGameService.addGameToUser(user, gameId);
+            Map<String, String> ok = new HashMap<>();
+            ok.put("message", "Gra została dodana do Twojej biblioteki!");
+            return ResponseEntity.status(HttpStatus.CREATED).body(ok);
+        } catch (IllegalArgumentException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+    }
+
+    /**
+     * Usuwa grę z biblioteki zalogowanego użytkownika
+     */
+    @DeleteMapping("/{gameId}/remove-from-library")
+    public ResponseEntity<?> removeGameFromLibrary(@PathVariable Long gameId, @AuthenticationPrincipal User user) {
+        try {
+            userGameService.removeGameFromUser(user.getId(), gameId);
+            Map<String, String> ok = new HashMap<>();
+            ok.put("message", "Gra została usunięta z Twojej biblioteki!");
+            return ResponseEntity.ok(ok);
+        } catch (IllegalArgumentException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        }
+    }
+
+    /**
+     * Sprawdza czy użytkownik ma daną grę w bibliotece
+     */
+    @GetMapping("/{gameId}/in-library")
+    public ResponseEntity<?> checkIfInLibrary(@PathVariable Long gameId, @AuthenticationPrincipal User user) {
+        try {
+            boolean hasGame = userGameService.hasGame(user.getId(), gameId);
+            Map<String, Boolean> response = new HashMap<>();
+            response.put("inLibrary", hasGame);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Wystąpił błąd: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 }

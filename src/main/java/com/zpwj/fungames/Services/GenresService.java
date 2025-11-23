@@ -50,7 +50,6 @@ public class GenresService {
             throw new IllegalArgumentException("Nazwa gatunku nie może być pusta!");
         }
 
-        // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tego samego gatunku)
         genresRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new IllegalArgumentException("Gatunek o nazwie '" + name.trim() + "' już istnieje!");
