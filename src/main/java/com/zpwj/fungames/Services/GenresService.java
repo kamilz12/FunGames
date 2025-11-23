@@ -1,11 +1,16 @@
 package com.zpwj.fungames.Services;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zpwj.fungames.Model.Genres;
 import com.zpwj.fungames.Repository.GenresRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -60,6 +65,7 @@ public class GenresService {
         return genresRepository.save(genre);
     }
 
+    @Transactional
     public void deleteGenre(Long id) {
         if (!genresRepository.existsById(id)) {
             throw new IllegalArgumentException("Gatunek o id " + id + " nie istnieje!");
@@ -67,12 +73,56 @@ public class GenresService {
         genresRepository.deleteById(id);
     }
 
-    public boolean existsById(Long id) {
-        return genresRepository.existsById(id);
+    @Transactional
+    public List<Genres> importGenres(List<Map<String, Object>> genresData) {
+        List<Genres> importedGenres = new ArrayList<>();
+        int skippedCount = 0;
+
+        for (Map<String, Object> genreMap : genresData) {
+            try {
+                String name = (String) genreMap.get("name");
+
+                if (name == null || name.trim().isEmpty()) {
+                    skippedCount++;
+                    continue;
+                }
+
+                Optional<Genres> existingGenre = getGenreByName(name.trim());
+                if (existingGenre.isPresent()) {
+                    skippedCount++;
+                    continue;
+                }
+
+                Genres newGenre = Genres.builder()
+                        .name(name.trim())
+                        .build();
+
+                Genres savedGenre = genresRepository.save(newGenre);
+                importedGenres.add(savedGenre);
+
+            } catch (Exception e) {
+                System.err.println("Błąd podczas importu gatunku: " + e.getMessage());
+                skippedCount++;
+            }
+        }
+
+        if (skippedCount > 0) {
+            System.out.println("Pominięto " + skippedCount + " gatunków (duplikaty lub błędne dane)");
+        }
+
+        return importedGenres;
     }
 
-    public boolean existsByName(String name) {
-        return genresRepository.existsByName(name);
+    @Transactional
+    public List<Genres> importGenresFromJson(String jsonContent) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            List<Map<String, Object>> genresData = objectMapper.readValue(jsonContent,
+                new TypeReference<List<Map<String, Object>>>() {});
+
+            return importGenres(genresData);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Błąd parsowania JSON: " + e.getMessage(), e);
+        }
     }
 }
-

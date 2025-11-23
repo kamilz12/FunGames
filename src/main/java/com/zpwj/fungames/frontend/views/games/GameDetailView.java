@@ -22,6 +22,7 @@ import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Route;
 import com.zpwj.fungames.Model.Games;
+import com.zpwj.fungames.Model.Publisher;
 import com.zpwj.fungames.Model.Review;
 import com.zpwj.fungames.frontend.security.SecurityContextHolder;
 import com.zpwj.fungames.frontend.service.GameRestService;
@@ -30,8 +31,9 @@ import com.zpwj.fungames.frontend.views.MainLayout;
 import com.zpwj.fungames.frontend.views.auth.LoginView;
 
 import java.util.List;
+import java.util.Map;
 
-@Route(value = "games/detail", layout = MainLayout.class)
+@Route(value = "games/detail/:gameId?", layout = MainLayout.class)
 public class GameDetailView extends VerticalLayout implements BeforeEnterObserver, HasUrlParameter<Long> {
 
     private final GameRestService gameService;
@@ -116,7 +118,6 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
         reviewsGrid.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)");
         reviewsGrid.getStyle().set("overflow-x", "auto");
 
-        // Elastyczna wysokość oparta na liczbie elementów
         reviewsGrid.getStyle().set("height", "auto");
 
         reviewsGrid.addColumn(Review::getName)
@@ -152,7 +153,6 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
                 .setFlexGrow(1)
                 .setResizable(true);
 
-        // Dodaj akcje dla własnych recenzji
         reviewsGrid.addComponentColumn(review -> {
             VerticalLayout actions = new VerticalLayout();
             actions.setPadding(false);
@@ -160,13 +160,16 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
             actions.getStyle().set("gap", "2px");
 
             String currentUsername = SecurityContextHolder.getUsername();
-            if (review.getUser() != null && currentUsername != null &&
-                currentUsername.equals(review.getUser().getUsername())) {
+            boolean isAdmin = SecurityContextHolder.isAdmin();
+            boolean canEdit = isAdmin || (review.getUser() != null && currentUsername != null &&
+                currentUsername.equals(review.getUser().getUsername()));
 
+            if (canEdit) {
                 Button editButton = new Button("✎", e -> openEditReviewDialog(review));
                 editButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
                 editButton.setWidthFull();
-                editButton.setTooltipText("Edytuj recenzję");
+                editButton.setTooltipText(isAdmin && !currentUsername.equals(review.getUser().getUsername()) ?
+                    "Edytuj recenzję (jako administrator)" : "Edytuj recenzję");
                 editButton.getStyle().set("min-width", "auto");
                 editButton.getStyle().set("padding", "4px 8px");
                 editButton.getStyle().set("font-size", "14px");
@@ -174,7 +177,8 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
                 Button deleteButton = new Button("✕", e -> openDeleteReviewDialog(review));
                 deleteButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
                 deleteButton.setWidthFull();
-                deleteButton.setTooltipText("Usuń recenzję");
+                deleteButton.setTooltipText(isAdmin && !currentUsername.equals(review.getUser().getUsername()) ?
+                    "Usuń recenzję (jako administrator)" : "Usuń recenzję");
                 deleteButton.getStyle().set("min-width", "auto");
                 deleteButton.getStyle().set("padding", "4px 8px");
                 deleteButton.getStyle().set("font-size", "14px");
@@ -185,19 +189,16 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
             return actions;
         }).setHeader("Akcje").setAutoWidth(true).setFlexGrow(0).setWidth("70px");
 
-        // Dodatkowe ustawienia grid dla lepszego skalowania
         reviewsGrid.setMultiSort(false);
         reviewsGrid.setColumnReorderingAllowed(false);
         reviewsGrid.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)");
         reviewsGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
 
-        // Responsywne ustawienia
         reviewsGrid.getStyle().set("overflow-x", "auto");
         reviewsGrid.getStyle().set("min-width", "100%");
 
         add(gameInfo, reviewsTitle, reviewsGrid);
 
-        // Responsywność dla całego kontenera
         getStyle().set("max-width", "100%");
         getStyle().set("padding", "var(--lumo-space-m)");
         getStyle().set("box-sizing", "border-box");
@@ -215,10 +216,8 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
         }
 
         try {
-            // Pobierz dane gry
             game = gameService.getById(gameId);
 
-            // Sprawdź czy gra jest w bibliotece
             try {
                 List<Games> myGames = gameService.getMyGames();
                 isInLibrary = myGames.stream().anyMatch(g -> g.getId().equals(gameId));
@@ -226,7 +225,6 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
                 isInLibrary = false;
             }
 
-            // Zaktualizuj interfejs
             updateGameDisplay();
             loadReviews();
 
@@ -246,24 +244,37 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
         if (game.getPlatform() != null) {
             details.append("Platforma: ").append(game.getPlatform().getName()).append(" | ");
         }
+        if (game.getPublisher() != null) {
+            details.append("Wydawca: ").append(game.getPublisher().getName()).append(" | ");
+        }
         if (game.getReleaseYear() != null) {
             details.append("Rok: ").append(game.getReleaseYear()).append(" | ");
         }
-        if (game.getRating() != null) {
-            details.append("Ocena: ").append(game.getRating());
+
+        try {
+            Map<String, Object> ratingData = gameService.getGameRating(game.getId());
+            Double averageRating = (Double) ratingData.get("averageRating");
+            Long reviewsCount = ((Number) ratingData.get("reviewsCount")).longValue();
+
+            if (averageRating != null) {
+                details.append(String.format("Ocena: %.1f (na podstawie %d recenzji)", averageRating, reviewsCount));
+            } else {
+                details.append("Ocena: Brak recenzji");
+            }
+        } catch (Exception e) {
+            details.append("Ocena: Błąd pobierania");
         }
+
         gameDetails.setText(details.toString());
 
         gameDescription.setText(game.getDescription() != null ? game.getDescription() : "Brak opisu");
 
-        // Zaktualizuj przycisk akcji
         if (isInLibrary) {
             actionButton.setText("W bibliotece");
             actionButton.setEnabled(false);
             actionButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
             actionButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
 
-            // Sprawdź czy użytkownik już ma recenzję dla tej gry
             checkUserReview();
         } else {
             actionButton.setText("Dodaj do biblioteki");
@@ -309,15 +320,13 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
             List<Review> reviews = reviewService.getReviewsForGame(gameId);
             reviewsGrid.setItems(reviews);
 
-            // Dynamiczne dostosowanie wysokości grid
             if (reviews.isEmpty()) {
                 reviewsGrid.setHeight("100px");
                 Notification.show("Brak recenzji dla tej gry")
                         .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
             } else {
-                // Wysokość bazowana na liczbie recenzji (minimum 200px, maksimum 600px)
-                int rowHeight = 50; // Przybliżona wysokość wiersza
-                int headerHeight = 40; // Wysokość nagłówka
+                int rowHeight = 50;
+                int headerHeight = 40;
                 int calculatedHeight = Math.min(Math.max(reviews.size() * rowHeight + headerHeight, 200), 600);
                 reviewsGrid.setHeight(calculatedHeight + "px");
             }

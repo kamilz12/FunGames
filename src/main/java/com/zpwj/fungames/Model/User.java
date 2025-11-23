@@ -21,7 +21,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "_user") // Nazwa tabeli (user bywa słowem kluczowym w SQL)
+@Table(name = "_user")
 public class User implements UserDetails {
 
     @Id

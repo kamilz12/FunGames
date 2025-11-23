@@ -36,23 +36,18 @@ public class PlatformRestService {
         if (response.statusCode() == 200) {
             String responseBody = response.body();
 
-            // Sprawdź czy response zaczyna się od '[' (tablica) czy '{' (obiekt)
             if (responseBody.trim().startsWith("[")) {
-                // Bezpośrednia tablica platform
                 return objectMapper.readValue(responseBody, new TypeReference<List<Platforms>>() {});
             } else {
-                // Format stronicowany lub opakowany
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
                 if (pageResponse.containsKey("content")) {
                     return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Platforms>>() {});
                 } else {
-                    // Może być opakowane w inne pole
                     return objectMapper.convertValue(pageResponse, new TypeReference<List<Platforms>>() {});
                 }
             }
         }
 
-        // Dodaj więcej informacji o błędzie
         String errorMsg = "Błąd pobierania platform. Status: " + response.statusCode();
         if (response.body() != null && !response.body().isEmpty()) {
             try {

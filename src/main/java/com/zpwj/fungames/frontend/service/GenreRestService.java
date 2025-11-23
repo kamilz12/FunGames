@@ -118,5 +118,43 @@ public class GenreRestService {
             throw new RuntimeException(error.getOrDefault("error", "Błąd usuwania gatunku"));
         }
     }
+
+
+    public Map<String, Object> importGenresFromFile(java.io.InputStream inputStream, String fileName) throws Exception {
+        String token = SecurityContextHolder.getToken();
+        if (token == null) {
+            throw new RuntimeException("Brak tokenu autoryzacyjnego. Zaloguj się ponownie.");
+        }
+
+        byte[] fileBytes = inputStream.readAllBytes();
+
+        String boundary = "----formdata-vaadin-" + System.currentTimeMillis();
+        StringBuilder formData = new StringBuilder();
+        formData.append("--").append(boundary).append("\r\n");
+        formData.append("Content-Disposition: form-data; name=\"file\"; filename=\"").append(fileName).append("\"\r\n");
+        formData.append("Content-Type: application/json\r\n");
+        formData.append("\r\n");
+        formData.append(new String(fileBytes, "UTF-8"));
+        formData.append("\r\n");
+        formData.append("--").append(boundary).append("--\r\n");
+
+        byte[] postData = formData.toString().getBytes("UTF-8");
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/import"))
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .header("Authorization", "Bearer " + token)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(postData))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 201) {
+            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
+        }
+
+        Map<String, String> error = objectMapper.readValue(response.body(), Map.class);
+        throw new RuntimeException(error.getOrDefault("error", "Błąd importu gatunków"));
+    }
 }
 

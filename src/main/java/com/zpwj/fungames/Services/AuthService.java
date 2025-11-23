@@ -8,6 +8,7 @@ import com.zpwj.fungames.Request.AuthRequest;
 import com.zpwj.fungames.Response.AuthResponse;
 import com.zpwj.fungames.Response.RoleResponse;
 import com.zpwj.fungames.Response.UserResponse;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -31,7 +32,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
-
+    @Transactional
     public AuthResponse login(AuthRequest request) throws AuthenticationException {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -52,7 +53,7 @@ public class AuthService {
 
         return new AuthResponse(jwt, user.getUsername(), roles);
     }
-
+    @Transactional
     public AuthResponse register(AuthRequest request) {
         if (userRepository.findByUsername(request.username()).isPresent()) {
             throw new IllegalArgumentException("Użytkownik o nazwie: " + request.username() + " już istnieje!");
@@ -90,9 +91,7 @@ public class AuthService {
 
     // ============= METODY ADMINISTRACYJNE =============
 
-    /**
-     * Tworzy nowego administratora
-     */
+    @Transactional
     public User createAdmin(String username, String password) {
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Użytkownik o nazwie: " + username + " już istnieje!");
@@ -113,16 +112,11 @@ public class AuthService {
         return userRepository.save(admin);
     }
 
-    /**
-     * Pobiera wszystkich użytkowników
-     */
+    @Transactional
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    /**
-     * Dodaje rolę do użytkownika
-     */
     public User addRoleToUser(Long userId, String roleName) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie został znaleziony"));
@@ -134,9 +128,7 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    /**
-     * Usuwa rolę użytkownika
-     */
+    @Transactional
     public User removeRoleFromUser(Long userId, String roleName) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie został znaleziony"));
@@ -148,23 +140,17 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    /**
-     * Promuje użytkownika do roli administratora (dodaje rolę ADMIN)
-     */
+    @Transactional
     public User promoteToAdmin(Long userId) {
         return addRoleToUser(userId, "ROLE_ADMIN");
     }
 
-    /**
-     * Degraduje administratora do roli użytkownika (usuwa rolę ADMIN)
-     */
     public User demoteToUser(Long userId) {
         return removeRoleFromUser(userId, "ROLE_ADMIN");
     }
 
-    /**
-     * Usuwa użytkownika
-     */
+
+    @Transactional
     public void deleteUser(Long userId) {
         if (!userRepository.existsById(userId)) {
             throw new IllegalArgumentException("Użytkownik nie został znaleziony");
@@ -174,9 +160,7 @@ public class AuthService {
 
     // ============= METODY POMOCNICZE (MAPOWANIE) =============
 
-    /**
-     * Mapuje User na UserResponse DTO
-     */
+
     public UserResponse mapToUserResponse(User user) {
         Set<RoleResponse> roleResponses = user.getRoles().stream()
                 .map(this::mapToRoleResponse)
@@ -185,16 +169,10 @@ public class AuthService {
         return new UserResponse(user.getId(), user.getUsername(), roleResponses);
     }
 
-    /**
-     * Mapuje Role na RoleResponse DTO
-     */
     public RoleResponse mapToRoleResponse(Role role) {
         return new RoleResponse(role.getId(), role.getName(), role.getDescription());
     }
 
-    /**
-     * Mapuje listę User na listę UserResponse DTO
-     */
     public List<UserResponse> mapToUserResponseList(List<User> users) {
         return users.stream()
                 .map(this::mapToUserResponse)

@@ -57,7 +57,6 @@ public class ReviewsView extends VerticalLayout implements BeforeEnterObserver {
         grid.addComponentColumn(review -> {
             HorizontalLayout actionsLayout = new HorizontalLayout();
 
-            // Sprawdź czy użytkownik może edytować recenzję (własna recenzja lub administrator)
             String currentUsername = SecurityContextHolder.getUsername();
             boolean canEdit = SecurityContextHolder.isAdmin() ||
                              (review.getUser() != null && review.getUser().getUsername().equals(currentUsername));
@@ -99,7 +98,6 @@ public class ReviewsView extends VerticalLayout implements BeforeEnterObserver {
         gameComboBox.setWidthFull();
         gameComboBox.setRequired(true);
 
-        // Załaduj gry
         try {
             List<Games> games = gameService.getAll();
             gameComboBox.setItems(games);

@@ -73,7 +73,6 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        // Jeśli użytkownik jest już zalogowany, przekieruj go na dashboard
         if (SecurityContextHolder.isAuthenticated()) {
             event.forwardTo(DashboardView.class);
         }

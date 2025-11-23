@@ -7,7 +7,6 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import com.zpwj.fungames.frontend.security.SecurityContextHolder;
-import com.zpwj.fungames.frontend.service.FrontendAuthService;
 import com.zpwj.fungames.frontend.views.auth.LoginView;
 
 @Route(value = "dashboard", layout = MainLayout.class)
@@ -30,13 +29,11 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         String username = SecurityContextHolder.getUsername();
         Paragraph userInfo = new Paragraph("Zalogowany jako: " + username);
 
-        // Dodaj informacje o roli użytkownika
         if (SecurityContextHolder.isAdmin()) {
             Paragraph roleInfo = new Paragraph("Rola: Administrator");
             roleInfo.getStyle().set("color", "var(--lumo-primary-color)").set("font-weight", "bold");
             add(title, welcome, userInfo, roleInfo);
 
-            // Sekcja dla administratorów
             H1 adminSection = new H1("Panel Administratora");
             adminSection.getStyle().set("margin-top", "var(--lumo-space-l)");
 
@@ -56,7 +53,6 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             add(title, welcome, userInfo, roleInfo);
         }
 
-        // Sekcja ogólna dla wszystkich użytkowników
         H1 generalSection = new H1("Twoje opcje");
         generalSection.getStyle().set("margin-top", "var(--lumo-space-l)");
 

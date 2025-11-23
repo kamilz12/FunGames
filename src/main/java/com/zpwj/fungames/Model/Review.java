@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "review")
+@Table
 public class Review {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

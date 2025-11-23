@@ -1,6 +1,5 @@
 package com.zpwj.fungames.Model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,7 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "games")
+@Table
 public class Games {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,20 +24,18 @@ public class Games {
 
     private Integer releaseYear;
 
-    @Column
-    private Double rating;
-
     @ManyToOne
     @JoinColumn(name = "genre_id")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Genres genre;
 
     @ManyToOne
     @JoinColumn(name = "platform_id")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Platforms platform;
 
+    @ManyToOne
+    @JoinColumn(name = "publisher_id")
+    private Publisher publisher;
+
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "game"})
     private List<Review> reviews;
 }

@@ -12,10 +12,8 @@ public class MainView implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         if (SecurityContextHolder.isAuthenticated()) {
-            // Jeśli użytkownik jest zalogowany, przekieruj na dashboard
             event.forwardTo(DashboardView.class);
         } else {
-            // Jeśli nie jest zalogowany, przekieruj na stronę logowania
             event.forwardTo(LoginView.class);
         }
     }

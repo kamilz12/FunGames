@@ -40,18 +40,14 @@ public class GameRestService {
         if (response.statusCode() == 200) {
             String responseBody = response.body();
 
-            // Sprawdź czy response zaczyna się od '[' (tablica) czy '{' (obiekt)
             if (responseBody.trim().startsWith("[")) {
-                // Bezpośrednia tablica gier
                 return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {});
             } else {
-                // Format stronicowany
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
                 return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {});
             }
         }
 
-        // Dodaj więcej informacji o błędzie
         String errorMsg = "Błąd pobierania gier. Status: " + response.statusCode();
         if (response.body() != null && !response.body().isEmpty()) {
             try {
@@ -107,12 +103,9 @@ public class GameRestService {
         if (response.statusCode() == 200) {
             String responseBody = response.body();
 
-            // Sprawdź czy response zaczyna się od '[' (tablica) czy '{' (obiekt)
             if (responseBody.trim().startsWith("[")) {
-                // Bezpośrednia tablica gier
                 return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {});
             } else {
-                // Format stronicowany
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
                 return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {});
             }
@@ -120,14 +113,14 @@ public class GameRestService {
         throw new RuntimeException("Błąd wyszukiwania gier");
     }
 
-    public Games create(String title, String description, Integer releaseYear, Double rating, Long genreId, Long platformId) throws Exception {
+    public Games create(String title, String description, Integer releaseYear, Long genreId, Long platformId, Long publisherId) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("title", title);
         body.put("description", description);
         body.put("releaseYear", releaseYear);
-        body.put("rating", rating);
         body.put("genreId", genreId);
         body.put("platformId", platformId);
+        body.put("publisherId", publisherId);
 
         String jsonBody = objectMapper.writeValueAsString(body);
 
@@ -147,14 +140,14 @@ public class GameRestService {
         throw new RuntimeException(error.getOrDefault("error", "Błąd tworzenia gry"));
     }
 
-    public Games update(Long id, String title, String description, Integer releaseYear, Double rating, Long genreId, Long platformId) throws Exception {
+    public Games update(Long id, String title, String description, Integer releaseYear, Long genreId, Long platformId, Long publisherId) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("title", title);
         body.put("description", description);
         body.put("releaseYear", releaseYear);
-        body.put("rating", rating);
         body.put("genreId", genreId);
         body.put("platformId", platformId);
+        body.put("publisherId", publisherId);
 
         String jsonBody = objectMapper.writeValueAsString(body);
 
@@ -232,5 +225,84 @@ public class GameRestService {
             return objectMapper.readValue(response.body(), new TypeReference<List<Games>>() {});
         }
         throw new RuntimeException("Błąd pobierania biblioteki gier");
+    }
+
+    public Map<String, Object> getGameRating(Long gameId) throws Exception {
+        String token = SecurityContextHolder.getToken();
+        if (token == null) {
+            throw new RuntimeException("Brak tokenu autoryzacyjnego. Zaloguj się ponownie.");
+        }
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/" + gameId + "/rate"))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 200) {
+            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
+        }
+
+        String errorMsg = "Błąd pobierania oceny gry. Status: " + response.statusCode();
+        if (response.body() != null && !response.body().isEmpty()) {
+            try {
+                Map<String, Object> errorResponse = objectMapper.readValue(response.body(), Map.class);
+                if (errorResponse.containsKey("error")) {
+                    errorMsg += ". " + errorResponse.get("error");
+                }
+            } catch (Exception e) {
+                errorMsg += ". Response: " + response.body();
+            }
+        }
+        throw new RuntimeException(errorMsg);
+    }
+
+    public void exportGames() throws Exception {
+        String token = SecurityContextHolder.getToken();
+        if (token == null) {
+            throw new RuntimeException("Brak tokenu autoryzacyjnego. Zaloguj się ponownie.");
+        }
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/export"))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+
+        HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+
+        if (response.statusCode() == 200) {
+            String fileName = "games_export.json";
+            String contentDisposition = response.headers().firstValue("Content-Disposition").orElse("");
+            if (contentDisposition.contains("filename=")) {
+                String[] parts = contentDisposition.split("filename=");
+                if (parts.length > 1) {
+                    fileName = parts[1].replace("\"", "");
+                }
+            }
+
+            byte[] fileData = response.body();
+            downloadFile(fileData, fileName);
+        } else {
+            String errorBody = new String(response.body());
+            try {
+                Map<String, String> error = objectMapper.readValue(errorBody, Map.class);
+                throw new RuntimeException(error.getOrDefault("error", "Błąd eksportu gier"));
+            } catch (Exception e) {
+                throw new RuntimeException("Błąd eksportu gier. Status: " + response.statusCode());
+            }
+        }
+    }
+
+    private void downloadFile(byte[] fileData, String fileName) {
+        try {
+            java.nio.file.Path downloadsPath = java.nio.file.Paths.get(System.getProperty("user.home"), "Downloads", fileName);
+            java.nio.file.Files.write(downloadsPath, fileData);
+            System.out.println("Plik został zapisany w: " + downloadsPath.toString());
+        } catch (Exception e) {
+            throw new RuntimeException("Błąd zapisywania pliku: " + e.getMessage());
+        }
     }
 }

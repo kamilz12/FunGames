@@ -2,6 +2,7 @@ package com.zpwj.fungames.Services;
 
 import com.zpwj.fungames.Model.Publisher;
 import com.zpwj.fungames.Repository.PublisherRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,19 +14,21 @@ import java.util.Optional;
 public class PublisherService {
 
     private final PublisherRepository publisherRepository;
-
+    @Transactional
     public List<Publisher> getAllPublishers() {
         return publisherRepository.findAll();
     }
-
+    @Transactional
     public Optional<Publisher> getPublisherById(Long id) {
         return publisherRepository.findById(id);
     }
-
+    @Transactional
     public Optional<Publisher> getPublisherByName(String name) {
         return publisherRepository.findByName(name);
     }
 
+
+    @Transactional
     public Publisher createPublisher(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa wydawcy nie może być pusta!");
@@ -41,7 +44,7 @@ public class PublisherService {
 
         return publisherRepository.save(publisher);
     }
-
+    @Transactional
     public Publisher updatePublisher(Long id, String name) {
         Publisher publisher = publisherRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Wydawca o id " + id + " nie istnieje!"));
@@ -50,7 +53,6 @@ public class PublisherService {
             throw new IllegalArgumentException("Nazwa wydawcy nie może być pusta!");
         }
 
-        // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tego samego wydawcy)
         publisherRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new IllegalArgumentException("Wydawca o nazwie '" + name + "' już istnieje!");
@@ -60,7 +62,7 @@ public class PublisherService {
         publisher.setName(name.trim());
         return publisherRepository.save(publisher);
     }
-
+    @Transactional
     public void deletePublisher(Long id) {
         if (!publisherRepository.existsById(id)) {
             throw new IllegalArgumentException("Wydawca o id " + id + " nie istnieje!");
@@ -68,12 +70,5 @@ public class PublisherService {
         publisherRepository.deleteById(id);
     }
 
-    public boolean existsById(Long id) {
-        return publisherRepository.existsById(id);
-    }
-
-    public boolean existsByName(String name) {
-        return publisherRepository.existsByName(name);
-    }
 }
 

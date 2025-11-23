@@ -10,6 +10,8 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MemoryBuffer;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
@@ -38,7 +40,11 @@ public class GenresView extends VerticalLayout implements BeforeEnterObserver {
         Button addButton = new Button("Dodaj gatunek", e -> openAddDialog());
         addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        HorizontalLayout toolbar = new HorizontalLayout(addButton);
+        Button importButton = new Button("Importuj z JSON", e -> openImportDialog());
+        importButton.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+        importButton.getElement().setAttribute("title", "Importuj gatunki z pliku JSON");
+
+        HorizontalLayout toolbar = new HorizontalLayout(addButton, importButton);
 
         grid = new Grid<>(Genres.class, false);
         grid.addColumn(Genres::getId).setHeader("ID").setAutoWidth(true);
@@ -148,6 +154,67 @@ public class GenresView extends VerticalLayout implements BeforeEnterObserver {
         Button cancelButton = new Button("Anuluj", e -> dialog.close());
 
         dialog.getFooter().add(cancelButton, confirmButton);
+        dialog.open();
+    }
+
+    private void openImportDialog() {
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle("Importuj gatunki z pliku JSON");
+        dialog.setWidth("600px");
+
+        MemoryBuffer buffer = new MemoryBuffer();
+        Upload upload = new Upload(buffer);
+        upload.setAcceptedFileTypes("application/json", ".json");
+        upload.setMaxFiles(1);
+        upload.setDropLabel(new com.vaadin.flow.component.html.Span("Przeciągnij plik JSON tutaj..."));
+
+        com.vaadin.flow.component.html.Div uploadInfo = new com.vaadin.flow.component.html.Div();
+        uploadInfo.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        uploadInfo.getStyle().set("font-size", "0.8rem");
+        uploadInfo.setText("Format pliku: [{\"name\": \"Akcja\"}, {\"name\": \"RPG\"}, ...]");
+
+        Button importButton = new Button("Importuj");
+        importButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        importButton.setEnabled(false);
+
+        upload.addSucceededListener(event -> {
+            importButton.setEnabled(true);
+            Notification.show("Plik został wczytany: " + event.getFileName())
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        });
+
+        upload.addFailedListener(event -> {
+            importButton.setEnabled(false);
+            Notification.show("Błąd podczas wczytywania pliku: " + event.getReason().getMessage())
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        });
+
+        importButton.addClickListener(e -> {
+            try {
+                if (buffer.getInputStream() != null) {
+                    genreService.importGenresFromFile(buffer.getInputStream(), buffer.getFileName());
+
+                    Notification.show("Gatunki zostały pomyślnie zaimportowane!")
+                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    dialog.close();
+                    refreshGrid();
+                } else {
+                    Notification.show("Proszę wybrać plik do importu!")
+                            .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                }
+            } catch (Exception ex) {
+                Notification.show("Błąd podczas importu: " + ex.getMessage())
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        });
+
+        Button cancelButton = new Button("Anuluj", e -> dialog.close());
+
+        VerticalLayout layout = new VerticalLayout(upload, uploadInfo);
+        layout.setPadding(false);
+
+        dialog.add(layout);
+        dialog.getFooter().add(cancelButton, importButton);
         dialog.open();
     }
 

@@ -112,5 +112,38 @@ public class GenresController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
-}
 
+    /**
+     * Importuje gatunki z pliku JSON
+     */
+    @PostMapping("/import")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> importGenres(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Plik nie może być pusty!");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            if (!"application/json".equals(file.getContentType()) && !file.getOriginalFilename().endsWith(".json")) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Plik musi być w formacie JSON!");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            String content = new String(file.getBytes(), "UTF-8");
+            List<Genres> importedGenres = genresService.importGenresFromJson(content);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Pomyślnie zaimportowano " + importedGenres.size() + " gatunków!");
+            response.put("importedCount", importedGenres.size());
+            response.put("importedGenres", importedGenres);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Błąd podczas importu gatunków: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+    }
+}
