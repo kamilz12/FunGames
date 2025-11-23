@@ -9,12 +9,17 @@ import java.util.List;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
-    List<Review> findByRatingGreaterThanEqual(float rating);
+    List<Review> findByGameId(Long gameId);
 
-    List<Review> findByRatingLessThanEqual(float rating);
     List<Review> findByUserId(Long userId);
 
     List<Review> findByUserUsername(String username);
+
+    boolean existsByUserIdAndGameId(Long userId, Long gameId);
+
+    List<Review> findByRatingGreaterThanEqual(float rating);
+
+    List<Review> findByRatingLessThanEqual(float rating);
 }
 
 

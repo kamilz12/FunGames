@@ -21,6 +21,9 @@ public class Review {
     @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false, length = 2000)
+    private String content;
+
     @Column(nullable = false)
     private float rating;
 
@@ -28,4 +31,9 @@ public class Review {
     @JoinColumn(name = "user_id", nullable = false)
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "reviews", "password", "authorities", "accountNonExpired", "accountNonLocked", "credentialsNonExpired", "enabled"})
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "reviews"})
+    private Games game;
 }

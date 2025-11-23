@@ -36,15 +36,38 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/register",
-                                // Vaadin and static assets
-                                "/VAADIN/**", "/favicon.ico", "/robots.txt", "/manifest.webmanifest", "/sw.js", "/offline-page.html",
-                                "/icons/**", "/images/**", "/styles/**",
-                                // public Vaadin routes if desired
-                                "/", "/games"
+                                // Vaadin internal requests
+                                "/VAADIN/**",
+                                "/vaadinServlet/**",
+                                "/frontend/**",
+                                "/frontend-es5/**",
+                                "/frontend-es6/**",
+                                "/?v-r=*",
+                                "/favicon.ico",
+                                "/robots.txt",
+                                "/manifest.webmanifest",
+                                "/sw.js",
+                                "/offline.html",
+                                "/offline-page.html",
+                                "/icons/**",
+                                "/images/**",
+                                "/styles/**",
+                                "/h2-console/**",
+                                // Vaadin routes (frontend views)
+                                "/login",
+                                "/register",
+                                "/",
+                                "/genres",
+                                "/platforms",
+                                "/publishers",
+                                "/games",
+                                "/reviews",
+                                "/library"
                         ).permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
                 )
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -80,5 +103,10 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }
+
+
+
+
+
+

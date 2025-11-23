@@ -1,7 +1,10 @@
 package com.zpwj.fungames.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -23,13 +26,19 @@ public class Games {
     private Integer releaseYear;
 
     @Column
-    private Double rating; // 0.0 - 10.0
+    private Double rating;
 
     @ManyToOne
     @JoinColumn(name = "genre_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Genres genre;
 
     @ManyToOne
     @JoinColumn(name = "platform_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Platforms platform;
+
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "game"})
+    private List<Review> reviews;
 }

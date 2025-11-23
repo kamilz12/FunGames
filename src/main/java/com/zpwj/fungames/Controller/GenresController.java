@@ -5,6 +5,7 @@ import com.zpwj.fungames.Services.GenresService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -18,13 +19,22 @@ public class GenresController {
 
     private final GenresService genresService;
 
+    @GetMapping("/for-games")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<List<Genres>> getAllGenresForGames() {
+        List<Genres> genres = genresService.getAllGenres();
+        return ResponseEntity.ok(genres);
+    }
+
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Genres>> getAllGenres() {
         List<Genres> genres = genresService.getAllGenres();
         return ResponseEntity.ok(genres);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getGenreById(@PathVariable Long id) {
         return genresService.getGenreById(id)
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
@@ -36,6 +46,7 @@ public class GenresController {
     }
 
     @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getGenreByName(@RequestParam String name) {
         return genresService.getGenreByName(name)
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
@@ -46,7 +57,9 @@ public class GenresController {
                 });
     }
 
+
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createGenre(@RequestBody Map<String, String> request) {
         try {
             String name = request.get("name");
@@ -64,6 +77,7 @@ public class GenresController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateGenre(@PathVariable Long id, @RequestBody Map<String, String> request) {
         try {
             String name = request.get("name");
@@ -81,6 +95,7 @@ public class GenresController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteGenre(@PathVariable Long id) {
         try {
             genresService.deleteGenre(id);

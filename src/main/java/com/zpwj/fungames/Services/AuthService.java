@@ -41,10 +41,16 @@ public class AuthService {
         );
 
         final UserDetails userDetails = userDetailsService.loadUserByUsername(request.username());
+        User user = userRepository.findByUsername(request.username())
+                .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie istnieje"));
 
         final String jwt = jwtService.generateToken(userDetails);
 
-        return new AuthResponse(jwt);
+        List<String> roles = user.getRoles().stream()
+                .map(Role::getName)
+                .toList();
+
+        return new AuthResponse(jwt, user.getUsername(), roles);
     }
 
     public AuthResponse register(AuthRequest request) {
@@ -77,7 +83,9 @@ public class AuthService {
 
         final String jwt = jwtService.generateToken(userDetails);
 
-        return new AuthResponse(jwt);
+        List<String> userRoles = List.of("ROLE_USER");
+
+        return new AuthResponse(jwt, newUser.getUsername(), userRoles);
     }
 
     // ============= METODY ADMINISTRACYJNE =============

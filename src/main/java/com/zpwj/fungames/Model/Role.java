@@ -9,10 +9,7 @@ import lombok.NoArgsConstructor;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Encja reprezentująca rolę użytkownika w systemie.
- * Używana przez Spring Security do zarządzania uprawnieniami.
- */
+
 @Entity
 @Table(name = "roles")
 @Data

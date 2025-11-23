@@ -1,9 +1,12 @@
 package com.zpwj.fungames.Services;
 
+import com.zpwj.fungames.Model.Games;
 import com.zpwj.fungames.Model.Review;
 import com.zpwj.fungames.Model.User;
+import com.zpwj.fungames.Repository.GamesRepository;
 import com.zpwj.fungames.Repository.ReviewRepository;
 import com.zpwj.fungames.Repository.UserRepository;
+import com.zpwj.fungames.Repository.UserGameRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,91 +19,104 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
+    private final GamesRepository gamesRepository;
+    private final UserGameRepository userGameRepository;
 
     public List<Review> getAllReviews() {
         return reviewRepository.findAll();
     }
 
-    public Optional<Review> getReviewById(Long id) {
-        return reviewRepository.findById(id);
-    }
-
-    public List<Review> getReviewsByMinRating(float minRating) {
-        return reviewRepository.findByRatingGreaterThanEqual(minRating);
-    }
-
-    public List<Review> getReviewsByMaxRating(float maxRating) {
-        return reviewRepository.findByRatingLessThanEqual(maxRating);
+    public List<Review> getReviewsByGameId(Long gameId) {
+        return reviewRepository.findByGameId(gameId);
     }
 
     public List<Review> getReviewsByUserId(Long userId) {
         return reviewRepository.findByUserId(userId);
     }
 
-    public List<Review> getReviewsByUsername(String username) {
-        return reviewRepository.findByUserUsername(username);
-    }
-
-    public Review createReview(String name, float rating, Long userId) {
+    public Review createReviewForGame(String name, String content, float rating, Long gameId, Long userId) {
+        // Walidacja danych wejściowych
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa recenzji nie może być pusta!");
+        }
+
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Treść recenzji nie może być pusta!");
         }
 
         if (rating < 0 || rating > 10) {
             throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
         }
 
-        if (userId == null) {
-            throw new IllegalArgumentException("ID użytkownika nie może być puste!");
-        }
-
+        // Sprawdź czy użytkownik istnieje
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
 
+        // Sprawdź czy gra istnieje
+        Games game = gamesRepository.findById(gameId)
+                .orElseThrow(() -> new IllegalArgumentException("Gra o id " + gameId + " nie istnieje!"));
+
+        // Sprawdź czy użytkownik ma grę w bibliotece
+        if (!userGameRepository.existsByUserIdAndGameId(userId, gameId)) {
+            throw new IllegalArgumentException("Możesz recenzować tylko gry z Twojej biblioteki!");
+        }
+
+        // Sprawdź czy użytkownik już nie dodał recenzji dla tej gry
+        if (reviewRepository.existsByUserIdAndGameId(userId, gameId)) {
+            throw new IllegalArgumentException("Już dodałeś recenzję dla tej gry!");
+        }
+
+        // Stwórz recenzję
         Review review = Review.builder()
                 .name(name.trim())
+                .content(content.trim())
                 .rating(rating)
                 .user(user)
+                .game(game)
                 .build();
 
         return reviewRepository.save(review);
     }
 
-    public Review updateReview(Long id, String name, float rating, Long userId) {
+    public Review updateReview(Long id, String name, String content, float rating, Long userId) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!"));
 
+        // Sprawdź czy użytkownik jest właścicielem recenzji
+        if (!review.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("Możesz edytować tylko swoje recenzje!");
+        }
+
+        // Walidacja danych
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa recenzji nie może być pusta!");
+        }
+
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Treść recenzji nie może być pusta!");
         }
 
         if (rating < 0 || rating > 10) {
             throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
         }
 
+        // Aktualizuj dane
         review.setName(name.trim());
+        review.setContent(content.trim());
         review.setRating(rating);
-
-        // Jeśli podano userId, zaktualizuj użytkownika
-        if (userId != null) {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
-            review.setUser(user);
-        }
 
         return reviewRepository.save(review);
     }
 
-    public void deleteReview(Long id) {
-        if (!reviewRepository.existsById(id)) {
-            throw new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!");
-        }
-        reviewRepository.deleteById(id);
-    }
+    public void deleteReview(Long id, Long userId) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!"));
 
-    public boolean existsById(Long id) {
-        return reviewRepository.existsById(id);
+        // Sprawdź czy użytkownik jest właścicielem recenzji
+        if (!review.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("Możesz usunąć tylko swoje recenzje!");
+        }
+
+        reviewRepository.delete(review);
     }
 }
-
-

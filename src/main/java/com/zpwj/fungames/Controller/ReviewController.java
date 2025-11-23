@@ -1,10 +1,12 @@
 package com.zpwj.fungames.Controller;
 
 import com.zpwj.fungames.Model.Review;
+import com.zpwj.fungames.Model.User;
 import com.zpwj.fungames.Services.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -24,26 +26,9 @@ public class ReviewController {
         return ResponseEntity.ok(reviews);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getReviewById(@PathVariable Long id) {
-        return reviewService.getReviewById(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElseGet(() -> {
-                    Map<String, String> error = new HashMap<>();
-                    error.put("error", "Recenzja o id " + id + " nie istnieje!");
-                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-                });
-    }
-
-    @GetMapping("/rating/min")
-    public ResponseEntity<List<Review>> getReviewsByMinRating(@RequestParam float rating) {
-        List<Review> reviews = reviewService.getReviewsByMinRating(rating);
-        return ResponseEntity.ok(reviews);
-    }
-
-    @GetMapping("/rating/max")
-    public ResponseEntity<List<Review>> getReviewsByMaxRating(@RequestParam float rating) {
-        List<Review> reviews = reviewService.getReviewsByMaxRating(rating);
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<Review>> getReviewsByGameId(@PathVariable Long gameId) {
+        List<Review> reviews = reviewService.getReviewsByGameId(gameId);
         return ResponseEntity.ok(reviews);
     }
 
@@ -53,19 +38,22 @@ public class ReviewController {
         return ResponseEntity.ok(reviews);
     }
 
-    @GetMapping("/user/username/{username}")
-    public ResponseEntity<List<Review>> getReviewsByUsername(@PathVariable String username) {
-        List<Review> reviews = reviewService.getReviewsByUsername(username);
+    @GetMapping("/my")
+    public ResponseEntity<List<Review>> getMyReviews(@AuthenticationPrincipal User user) {
+        List<Review> reviews = reviewService.getReviewsByUserId(user.getId());
         return ResponseEntity.ok(reviews);
     }
 
-    @PostMapping
-    public ResponseEntity<?> createReview(@RequestBody Map<String, Object> request) {
+    @PostMapping("/game/{gameId}")
+    public ResponseEntity<?> createReviewForGame(
+            @PathVariable Long gameId,
+            @RequestBody Map<String, Object> request,
+            @AuthenticationPrincipal User user) {
         try {
             String name = (String) request.get("name");
+            String content = (String) request.get("content");
             float rating;
 
-            // Obsługa różnych typów dla rating (może przyjść jako Integer lub Double)
             Object ratingObj = request.get("rating");
             if (ratingObj instanceof Integer) {
                 rating = ((Integer) ratingObj).floatValue();
@@ -75,18 +63,7 @@ public class ReviewController {
                 rating = Float.parseFloat(ratingObj.toString());
             }
 
-            // Pobierz userId z żądania
-            Long userId = null;
-            Object userIdObj = request.get("userId");
-            if (userIdObj instanceof Integer) {
-                userId = ((Integer) userIdObj).longValue();
-            } else if (userIdObj instanceof Long) {
-                userId = (Long) userIdObj;
-            } else if (userIdObj != null) {
-                userId = Long.parseLong(userIdObj.toString());
-            }
-
-            Review review = reviewService.createReview(name, rating, userId);
+            Review review = reviewService.createReviewForGame(name, content, rating, gameId, user.getId());
             return ResponseEntity.status(HttpStatus.CREATED).body(review);
         } catch (IllegalArgumentException e) {
             Map<String, String> error = new HashMap<>();
@@ -100,12 +77,15 @@ public class ReviewController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateReview(@PathVariable Long id, @RequestBody Map<String, Object> request) {
+    public ResponseEntity<?> updateReview(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> request,
+            @AuthenticationPrincipal User user) {
         try {
             String name = (String) request.get("name");
+            String content = (String) request.get("content");
             float rating;
 
-            // Obsługa różnych typów dla rating
             Object ratingObj = request.get("rating");
             if (ratingObj instanceof Integer) {
                 rating = ((Integer) ratingObj).floatValue();
@@ -115,18 +95,7 @@ public class ReviewController {
                 rating = Float.parseFloat(ratingObj.toString());
             }
 
-            // Pobierz userId z żądania (opcjonalne przy aktualizacji)
-            Long userId = null;
-            Object userIdObj = request.get("userId");
-            if (userIdObj instanceof Integer) {
-                userId = ((Integer) userIdObj).longValue();
-            } else if (userIdObj instanceof Long) {
-                userId = (Long) userIdObj;
-            } else if (userIdObj != null) {
-                userId = Long.parseLong(userIdObj.toString());
-            }
-
-            Review review = reviewService.updateReview(id, name, rating, userId);
+            Review review = reviewService.updateReview(id, name, content, rating, user.getId());
             return ResponseEntity.ok(review);
         } catch (IllegalArgumentException e) {
             Map<String, String> error = new HashMap<>();
@@ -140,9 +109,9 @@ public class ReviewController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteReview(@PathVariable Long id) {
+    public ResponseEntity<?> deleteReview(@PathVariable Long id, @AuthenticationPrincipal User user) {
         try {
-            reviewService.deleteReview(id);
+            reviewService.deleteReview(id, user.getId());
             Map<String, String> response = new HashMap<>();
             response.put("message", "Recenzja została usunięta pomyślnie!");
             return ResponseEntity.ok(response);
@@ -157,4 +126,3 @@ public class ReviewController {
         }
     }
 }
-

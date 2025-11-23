@@ -6,6 +6,7 @@ import com.zpwj.fungames.Model.Platforms;
 import com.zpwj.fungames.Repository.GamesRepository;
 import com.zpwj.fungames.Repository.GenresRepository;
 import com.zpwj.fungames.Repository.PlatformsRepository;
+import com.zpwj.fungames.Repository.UserGameRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ public class GamesService {
     private final GamesRepository gamesRepository;
     private final GenresRepository genresRepository;
     private final PlatformsRepository platformsRepository;
+    private final UserGameRepository userGameRepository;
 
     @Transactional(readOnly = true)
     public Page<Games> search(String title, Long genreId, Long platformId, Integer minYear, Integer maxYear, Double minRating, Double maxRating, Pageable pageable) {
@@ -95,6 +97,8 @@ public class GamesService {
         if (!gamesRepository.existsById(id)) {
             throw new IllegalArgumentException("Gra nie istnieje: " + id);
         }
+
+        userGameRepository.deleteByGameId(id);
         gamesRepository.deleteById(id);
     }
 }
