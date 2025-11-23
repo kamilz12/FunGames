@@ -1,6 +1,5 @@
 package com.zpwj.fungames.Model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,10 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-/**
- * Reprezentuje grę w bibliotece użytkownika.
- * Pozwala użytkownikom dodawać gry do swojej kolekcji.
- */
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -29,7 +25,6 @@ public class UserGame {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "reviews", "userGames", "password", "authorities", "accountNonExpired", "accountNonLocked", "credentialsNonExpired", "enabled", "roles"})
     private User user;
 
     @ManyToOne(fetch = FetchType.EAGER)

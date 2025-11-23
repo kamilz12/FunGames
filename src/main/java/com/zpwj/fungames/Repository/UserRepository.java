@@ -8,7 +8,5 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    // Kluczowa metoda: Spring Data JPA automatycznie wygeneruje
-    // zapytanie SQL (SELECT * FROM _user WHERE username = ?)
     Optional<User> findByUsername(String username);
 }

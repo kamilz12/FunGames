@@ -50,7 +50,6 @@ public class PlatformsService {
             throw new IllegalArgumentException("Nazwa platformy nie może być pusta!");
         }
 
-        // Sprawdź czy nowa nazwa już nie istnieje (z wyłączeniem tej samej platformy)
         platformsRepository.findByName(name.trim()).ifPresent(existing -> {
             if (!existing.getId().equals(id)) {
                 throw new IllegalArgumentException("Platforma o nazwie '" + name + "' już istnieje!");
@@ -68,11 +67,4 @@ public class PlatformsService {
         platformsRepository.deleteById(id);
     }
 
-    public boolean existsById(Long id) {
-        return platformsRepository.existsById(id);
-    }
-
-    public boolean existsByName(String name) {
-        return platformsRepository.existsByName(name);
-    }
 }

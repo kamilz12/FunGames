@@ -42,7 +42,6 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
-            // Walidacja czy hasła się zgadzają
             if (!request.password().equals(request.confirmPassword())) {
                 Map<String, String> error = new HashMap<>();
                 error.put("error", "Hasła nie są identyczne!");

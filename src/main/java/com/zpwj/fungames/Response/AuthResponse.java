@@ -1,4 +1,6 @@
 package com.zpwj.fungames.Response;
 
-public record AuthResponse(String token) {
+import java.util.List;
+
+public record AuthResponse(String token, String username, List<String> roles) {
 }

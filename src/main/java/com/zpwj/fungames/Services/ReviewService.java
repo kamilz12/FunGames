@@ -1,14 +1,17 @@
 package com.zpwj.fungames.Services;
 
+import com.zpwj.fungames.Model.Games;
 import com.zpwj.fungames.Model.Review;
 import com.zpwj.fungames.Model.User;
+import com.zpwj.fungames.Repository.GamesRepository;
 import com.zpwj.fungames.Repository.ReviewRepository;
 import com.zpwj.fungames.Repository.UserRepository;
+import com.zpwj.fungames.Repository.UserGameRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,91 +19,125 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
+    private final GamesRepository gamesRepository;
+    private final UserGameRepository userGameRepository;
+    private final GamesService gamesService;
 
     public List<Review> getAllReviews() {
         return reviewRepository.findAll();
     }
+    @Transactional
 
-    public Optional<Review> getReviewById(Long id) {
-        return reviewRepository.findById(id);
+    public List<Review> getReviewsByGameId(Long gameId) {
+        return reviewRepository.findByGameId(gameId);
     }
-
-    public List<Review> getReviewsByMinRating(float minRating) {
-        return reviewRepository.findByRatingGreaterThanEqual(minRating);
-    }
-
-    public List<Review> getReviewsByMaxRating(float maxRating) {
-        return reviewRepository.findByRatingLessThanEqual(maxRating);
-    }
+    @Transactional
 
     public List<Review> getReviewsByUserId(Long userId) {
         return reviewRepository.findByUserId(userId);
     }
+    @Transactional
 
-    public List<Review> getReviewsByUsername(String username) {
-        return reviewRepository.findByUserUsername(username);
-    }
-
-    public Review createReview(String name, float rating, Long userId) {
+    public Review createReviewForGame(String name, String content, float rating, Long gameId, Long userId) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa recenzji nie może być pusta!");
         }
 
-        if (rating < 0 || rating > 10) {
-            throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Treść recenzji nie może być pusta!");
         }
 
-        if (userId == null) {
-            throw new IllegalArgumentException("ID użytkownika nie może być puste!");
+        if (rating < 0 || rating > 10) {
+            throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
         }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
 
+        Games game = gamesRepository.findById(gameId)
+                .orElseThrow(() -> new IllegalArgumentException("Gra o id " + gameId + " nie istnieje!"));
+
+        if (!userGameRepository.existsByUserIdAndGameId(userId, gameId)) {
+            throw new IllegalArgumentException("Możesz recenzować tylko gry z Twojej biblioteki!");
+        }
+
+        if (reviewRepository.existsByUserIdAndGameId(userId, gameId)) {
+            throw new IllegalArgumentException("Już dodałeś recenzję dla tej gry!");
+        }
         Review review = Review.builder()
                 .name(name.trim())
+                .content(content.trim())
                 .rating(rating)
                 .user(user)
+                .game(game)
                 .build();
 
-        return reviewRepository.save(review);
+        Review savedReview = reviewRepository.save(review);
+
+        gamesService.updateGameRating(gameId);
+
+        return savedReview;
     }
 
-    public Review updateReview(Long id, String name, float rating, Long userId) {
+    @Transactional
+    public Review updateReview(Long id, String name, String content, float rating, Long userId) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!"));
+
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie istnieje!"));
+
+        boolean isAdmin = currentUser.getRoles().stream()
+                .anyMatch(role -> "ROLE_ADMIN".equals(role.getName()));
+        boolean isOwner = review.getUser().getId().equals(userId);
+
+        if (!isOwner && !isAdmin) {
+            throw new IllegalArgumentException("Możesz edytować tylko swoje recenzje!");
+        }
 
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Nazwa recenzji nie może być pusta!");
         }
 
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Treść recenzji nie może być pusta!");
+        }
+
         if (rating < 0 || rating > 10) {
             throw new IllegalArgumentException("Ocena musi być w zakresie od 0 do 10!");
         }
-
         review.setName(name.trim());
+        review.setContent(content.trim());
         review.setRating(rating);
 
-        // Jeśli podano userId, zaktualizuj użytkownika
-        if (userId != null) {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("Użytkownik o id " + userId + " nie istnieje!"));
-            review.setUser(user);
+        Review updatedReview = reviewRepository.save(review);
+
+
+        return updatedReview;
+    }
+    @Transactional
+
+    public void deleteReview(Long id, Long userId) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!"));
+
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Użytkownik nie istnieje!"));
+
+        boolean isAdmin = currentUser.getRoles().stream()
+                .anyMatch(role -> "ROLE_ADMIN".equals(role.getName()));
+        boolean isOwner = review.getUser().getId().equals(userId);
+
+        System.out.println("DeleteReview - isAdmin: " + isAdmin);
+        System.out.println("DeleteReview - isOwner: " + isOwner);
+
+        if (!isOwner && !isAdmin) {
+            throw new IllegalArgumentException("Możesz usunąć tylko swoje recenzje!");
         }
 
-        return reviewRepository.save(review);
-    }
+        Long gameId = review.getGame().getId();
+        reviewRepository.delete(review);
 
-    public void deleteReview(Long id) {
-        if (!reviewRepository.existsById(id)) {
-            throw new IllegalArgumentException("Recenzja o id " + id + " nie istnieje!");
-        }
-        reviewRepository.deleteById(id);
-    }
-
-    public boolean existsById(Long id) {
-        return reviewRepository.existsById(id);
+        gamesService.updateGameRating(gameId);
     }
 }
-
-

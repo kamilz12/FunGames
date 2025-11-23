@@ -10,19 +10,10 @@ import java.util.Optional;
 @Repository
 public interface UserGameRepository extends JpaRepository<UserGame, Long> {
 
-    /**
-     * Znajduje wszystkie gry użytkownika
-     */
     List<UserGame> findByUserId(Long userId);
-
-    /**
-     * Sprawdza czy użytkownik ma już daną grę w swojej bibliotece
-     */
     Optional<UserGame> findByUserIdAndGameId(Long userId, Long gameId);
 
-    /**
-     * Sprawdza czy użytkownik ma daną grę w bibliotece
-     */
     boolean existsByUserIdAndGameId(Long userId, Long gameId);
-}
 
+    void deleteByGameId(Long gameId);
+}
