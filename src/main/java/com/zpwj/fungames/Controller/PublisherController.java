@@ -60,56 +60,25 @@ public class PublisherController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createPublisher(@RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Publisher publisher = publisherService.createPublisher(name);
-            return ResponseEntity.status(HttpStatus.CREATED).body(publisher);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas tworzenia wydawcy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Publisher publisher = publisherService.createPublisher(name);
+        return ResponseEntity.status(HttpStatus.CREATED).body(publisher);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updatePublisher(@PathVariable Long id, @RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Publisher publisher = publisherService.updatePublisher(id, name);
-            return ResponseEntity.ok(publisher);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas aktualizacji wydawcy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Publisher publisher = publisherService.updatePublisher(id, name);
+        return ResponseEntity.ok(publisher);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deletePublisher(@PathVariable Long id) {
-        try {
-            publisherService.deletePublisher(id);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Wydawca został usunięty pomyślnie!");
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas usuwania wydawcy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        publisherService.deletePublisher(id);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Wydawca został usunięty pomyślnie!");
+        return ResponseEntity.ok(response);
     }
 }
-
