@@ -60,56 +60,25 @@ public class PlatformsController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createPlatform(@RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Platforms platform = platformsService.createPlatform(name);
-            return ResponseEntity.status(HttpStatus.CREATED).body(platform);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas tworzenia platformy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Platforms platform = platformsService.createPlatform(name);
+        return ResponseEntity.status(HttpStatus.CREATED).body(platform);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updatePlatform(@PathVariable Long id, @RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Platforms platform = platformsService.updatePlatform(id, name);
-            return ResponseEntity.ok(platform);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas aktualizacji platformy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Platforms platform = platformsService.updatePlatform(id, name);
+        return ResponseEntity.ok(platform);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deletePlatform(@PathVariable Long id) {
-        try {
-            platformsService.deletePlatform(id);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Platforma została usunięta pomyślnie!");
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas usuwania platformy: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        platformsService.deletePlatform(id);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Platforma została usunięta pomyślnie!");
+        return ResponseEntity.ok(response);
     }
 }
-

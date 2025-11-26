@@ -61,56 +61,26 @@ public class GenresController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createGenre(@RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Genres genre = genresService.createGenre(name);
-            return ResponseEntity.status(HttpStatus.CREATED).body(genre);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas tworzenia gatunku: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Genres genre = genresService.createGenre(name);
+        return ResponseEntity.status(HttpStatus.CREATED).body(genre);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateGenre(@PathVariable Long id, @RequestBody Map<String, String> request) {
-        try {
-            String name = request.get("name");
-            Genres genre = genresService.updateGenre(id, name);
-            return ResponseEntity.ok(genre);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas aktualizacji gatunku: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        String name = request.get("name");
+        Genres genre = genresService.updateGenre(id, name);
+        return ResponseEntity.ok(genre);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteGenre(@PathVariable Long id) {
-        try {
-            genresService.deleteGenre(id);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Gatunek został usunięty pomyślnie!");
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas usuwania gatunku: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        genresService.deleteGenre(id);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Gatunek został usunięty pomyślnie!");
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -119,31 +89,26 @@ public class GenresController {
     @PostMapping("/import")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> importGenres(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        try {
-            if (file.isEmpty()) {
-                Map<String, String> error = new HashMap<>();
-                error.put("error", "Plik nie może być pusty!");
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-            }
-
-            if (!"application/json".equals(file.getContentType()) && !file.getOriginalFilename().endsWith(".json")) {
-                Map<String, String> error = new HashMap<>();
-                error.put("error", "Plik musi być w formacie JSON!");
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-            }
-
-            String content = new String(file.getBytes(), "UTF-8");
-            List<Genres> importedGenres = genresService.importGenresFromJson(content);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "Pomyślnie zaimportowano " + importedGenres.size() + " gatunków!");
-            response.put("importedCount", importedGenres.size());
-            response.put("importedGenres", importedGenres);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas importu gatunków: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("Plik nie może być pusty!");
         }
+
+        if (!"application/json".equals(file.getContentType()) && (file.getOriginalFilename() == null || !file.getOriginalFilename().endsWith(".json"))) {
+            throw new IllegalArgumentException("Plik musi być w formacie JSON!");
+        }
+
+        String content;
+        try {
+            content = new String(file.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException ioe) {
+            throw new IllegalArgumentException("Błąd podczas odczytu pliku: " + ioe.getMessage());
+        }
+        List<Genres> importedGenres = genresService.importGenresFromJson(content);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Pomyślnie zaimportowano " + importedGenres.size() + " gatunków!");
+        response.put("importedCount", importedGenres.size());
+        response.put("importedGenres", importedGenres);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

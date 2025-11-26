@@ -49,31 +49,21 @@ public class ReviewController {
             @PathVariable Long gameId,
             @RequestBody Map<String, Object> request,
             @AuthenticationPrincipal User user) {
-        try {
-            String name = (String) request.get("name");
-            String content = (String) request.get("content");
-            float rating;
+        String name = (String) request.get("name");
+        String content = (String) request.get("content");
+        float rating;
 
-            Object ratingObj = request.get("rating");
-            if (ratingObj instanceof Integer) {
-                rating = ((Integer) ratingObj).floatValue();
-            } else if (ratingObj instanceof Double) {
-                rating = ((Double) ratingObj).floatValue();
-            } else {
-                rating = Float.parseFloat(ratingObj.toString());
-            }
-
-            Review review = reviewService.createReviewForGame(name, content, rating, gameId, user.getId());
-            return ResponseEntity.status(HttpStatus.CREATED).body(review);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas tworzenia recenzji: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        Object ratingObj = request.get("rating");
+        if (ratingObj instanceof Integer) {
+            rating = ((Integer) ratingObj).floatValue();
+        } else if (ratingObj instanceof Double) {
+            rating = ((Double) ratingObj).floatValue();
+        } else {
+            rating = Float.parseFloat(ratingObj.toString());
         }
+
+        Review review = reviewService.createReviewForGame(name, content, rating, gameId, user.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(review);
     }
 
     @PutMapping("/{id}")
@@ -81,48 +71,28 @@ public class ReviewController {
             @PathVariable Long id,
             @RequestBody Map<String, Object> request,
             @AuthenticationPrincipal User user) {
-        try {
-            String name = (String) request.get("name");
-            String content = (String) request.get("content");
-            float rating;
+        String name = (String) request.get("name");
+        String content = (String) request.get("content");
+        float rating;
 
-            Object ratingObj = request.get("rating");
-            if (ratingObj instanceof Integer) {
-                rating = ((Integer) ratingObj).floatValue();
-            } else if (ratingObj instanceof Double) {
-                rating = ((Double) ratingObj).floatValue();
-            } else {
-                rating = Float.parseFloat(ratingObj.toString());
-            }
-
-            Review review = reviewService.updateReview(id, name, content, rating, user.getId());
-            return ResponseEntity.ok(review);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas aktualizacji recenzji: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        Object ratingObj = request.get("rating");
+        if (ratingObj instanceof Integer) {
+            rating = ((Integer) ratingObj).floatValue();
+        } else if (ratingObj instanceof Double) {
+            rating = ((Double) ratingObj).floatValue();
+        } else {
+            rating = Float.parseFloat(ratingObj.toString());
         }
+
+        Review review = reviewService.updateReview(id, name, content, rating, user.getId());
+        return ResponseEntity.ok(review);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteReview(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        try {
-            reviewService.deleteReview(id, user.getId());
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Recenzja została usunięta pomyślnie!");
-            return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Błąd podczas usuwania recenzji: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
+        reviewService.deleteReview(id, user.getId());
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Recenzja została usunięta pomyślnie!");
+        return ResponseEntity.ok(response);
     }
 }
