@@ -37,13 +37,16 @@ public class GenreRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Genres>>() {});
+                return objectMapper.readValue(responseBody, new TypeReference<List<Genres>>() {
+                });
             } else {
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
                 if (pageResponse.containsKey("content")) {
-                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Genres>>() {});
+                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Genres>>() {
+                    });
                 } else {
-                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Genres>>() {});
+                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Genres>>() {
+                    });
                 }
             }
         }
@@ -150,7 +153,8 @@ public class GenreRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 201) {
-            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {
+            });
         }
 
         Map<String, String> error = objectMapper.readValue(response.body(), Map.class);

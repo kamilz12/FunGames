@@ -41,10 +41,12 @@ public class GameRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {});
+                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {
+                });
             } else {
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
-                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {});
+                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {
+                });
             }
         }
 
@@ -104,10 +106,12 @@ public class GameRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {});
+                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {
+                });
             } else {
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
-                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {});
+                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {
+                });
             }
         }
         throw new RuntimeException("Błąd wyszukiwania gier");
@@ -222,7 +226,8 @@ public class GameRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Games>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Games>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania biblioteki gier");
     }
@@ -242,7 +247,8 @@ public class GameRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<Map<String, Object>>() {
+            });
         }
 
         String errorMsg = "Błąd pobierania oceny gry. Status: " + response.statusCode();

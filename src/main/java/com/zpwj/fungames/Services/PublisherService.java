@@ -14,14 +14,17 @@ import java.util.Optional;
 public class PublisherService {
 
     private final PublisherRepository publisherRepository;
+
     @Transactional
     public List<Publisher> getAllPublishers() {
         return publisherRepository.findAll();
     }
+
     @Transactional
     public Optional<Publisher> getPublisherById(Long id) {
         return publisherRepository.findById(id);
     }
+
     @Transactional
     public Optional<Publisher> getPublisherByName(String name) {
         return publisherRepository.findByName(name);
@@ -44,6 +47,7 @@ public class PublisherService {
 
         return publisherRepository.save(publisher);
     }
+
     @Transactional
     public Publisher updatePublisher(Long id, String name) {
         Publisher publisher = publisherRepository.findById(id)
@@ -62,6 +66,7 @@ public class PublisherService {
         publisher.setName(name.trim());
         return publisherRepository.save(publisher);
     }
+
     @Transactional
     public void deletePublisher(Long id) {
         if (!publisherRepository.existsById(id)) {

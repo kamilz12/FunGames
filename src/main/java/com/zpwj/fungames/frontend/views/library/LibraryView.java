@@ -66,13 +66,13 @@ public class LibraryView extends VerticalLayout implements BeforeEnterObserver {
         }).setHeader("Tytuł").setFlexGrow(3);
 
         grid.addColumn(game -> game.getGenre() != null ? game.getGenre().getName() : "")
-            .setHeader("Gatunek").setWidth("120px").setFlexGrow(1);
+                .setHeader("Gatunek").setWidth("120px").setFlexGrow(1);
 
         grid.addColumn(game -> game.getPlatform() != null ? game.getPlatform().getName() : "")
-            .setHeader("Platforma").setWidth("120px").setFlexGrow(1);
+                .setHeader("Platforma").setWidth("120px").setFlexGrow(1);
 
         grid.addColumn(game -> game.getPublisher() != null ? game.getPublisher().getName() : "")
-            .setHeader("Wydawca").setWidth("120px").setFlexGrow(1);
+                .setHeader("Wydawca").setWidth("120px").setFlexGrow(1);
 
         grid.addColumn(Games::getReleaseYear).setHeader("Rok").setWidth("80px").setFlexGrow(0);
 

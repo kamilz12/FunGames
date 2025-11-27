@@ -1,6 +1,7 @@
 package com.zpwj.fungames.frontend.security;
 
 import com.vaadin.flow.server.VaadinSession;
+
 import java.util.List;
 
 
@@ -51,6 +52,7 @@ public class SecurityContextHolder {
         List<String> roles = getRoles();
         return roles != null && roles.contains("ROLE_ADMIN");
     }
+
     public static void clear() {
         VaadinSession session = VaadinSession.getCurrent();
         if (session != null) {

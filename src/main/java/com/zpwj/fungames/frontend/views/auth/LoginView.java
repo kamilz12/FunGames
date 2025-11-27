@@ -43,7 +43,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         loginButton.setWidth("300px");
 
         Button registerButton = new Button("Zarejestruj się", e ->
-            getUI().ifPresent(ui -> ui.navigate(RegisterView.class))
+                getUI().ifPresent(ui -> ui.navigate(RegisterView.class))
         );
         registerButton.setWidth("300px");
 

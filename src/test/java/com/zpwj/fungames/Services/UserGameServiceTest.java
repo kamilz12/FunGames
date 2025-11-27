@@ -55,15 +55,15 @@ class UserGameServiceTest {
         User user = User.builder().id(1L).build();
         Games g = Games.builder().id(2L).build();
         when(gamesRepository.findById(2L)).thenReturn(Optional.of(g));
-        when(userGameRepository.existsByUserIdAndGameId(1L,2L)).thenReturn(true);
+        when(userGameRepository.existsByUserIdAndGameId(1L, 2L)).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () -> userGameService.addGameToUser(user, 2L));
     }
 
     @Test
     void hasGame_checksRepository() {
-        when(userGameRepository.existsByUserIdAndGameId(1L,2L)).thenReturn(true);
-        assertTrue(userGameService.hasGame(1L,2L));
+        when(userGameRepository.existsByUserIdAndGameId(1L, 2L)).thenReturn(true);
+        assertTrue(userGameService.hasGame(1L, 2L));
     }
 }
 

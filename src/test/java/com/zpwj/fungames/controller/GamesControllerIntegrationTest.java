@@ -61,7 +61,7 @@ class GamesControllerIntegrationTest {
     void search_returnsPage() throws Exception {
         Games g = Games.builder().id(10L).title("Zelda").build();
         when(gamesService.search(any(), any(), any(), any(), any(), any(), any(), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(java.util.List.of(g), PageRequest.of(0,10), 1));
+                .thenReturn(new PageImpl<>(java.util.List.of(g), PageRequest.of(0, 10), 1));
 
         mockMvc.perform(get("/api/games").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())

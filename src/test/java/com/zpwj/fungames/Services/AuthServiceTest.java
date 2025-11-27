@@ -93,7 +93,8 @@ class AuthServiceTest {
     @Test
     void login_badCredentials_throws() {
         AuthRequest req = new AuthRequest("bad", "bad");
-        doThrow(new org.springframework.security.core.AuthenticationException("bad"){}).when(authenticationManager).authenticate(any());
+        doThrow(new org.springframework.security.core.AuthenticationException("bad") {
+        }).when(authenticationManager).authenticate(any());
         assertThrows(org.springframework.security.core.AuthenticationException.class, () -> authService.login(req));
     }
 }

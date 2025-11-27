@@ -59,7 +59,7 @@ public class ReviewsView extends VerticalLayout implements BeforeEnterObserver {
 
             String currentUsername = SecurityContextHolder.getUsername();
             boolean canEdit = SecurityContextHolder.isAdmin() ||
-                             (review.getUser() != null && review.getUser().getUsername().equals(currentUsername));
+                    (review.getUser() != null && review.getUser().getUsername().equals(currentUsername));
 
             if (canEdit) {
                 Button editButton = new Button("Edytuj", e -> openEditDialog(review));
@@ -130,10 +130,10 @@ public class ReviewsView extends VerticalLayout implements BeforeEnterObserver {
 
             try {
                 reviewService.createReviewForGame(
-                    gameComboBox.getValue().getId(),
-                    nameField.getValue(),
-                    contentField.getValue(),
-                    ratingField.getValue().floatValue()
+                        gameComboBox.getValue().getId(),
+                        nameField.getValue(),
+                        contentField.getValue(),
+                        ratingField.getValue().floatValue()
                 );
 
                 Notification.show("Recenzja została dodana!")
@@ -180,10 +180,10 @@ public class ReviewsView extends VerticalLayout implements BeforeEnterObserver {
         Button saveButton = new Button("Zapisz", e -> {
             try {
                 reviewService.update(
-                    review.getId(),
-                    nameField.getValue(),
-                    contentField.getValue(),
-                    ratingField.getValue().floatValue()
+                        review.getId(),
+                        nameField.getValue(),
+                        contentField.getValue(),
+                        ratingField.getValue().floatValue()
                 );
 
                 Notification.show("Recenzja została zaktualizowana!")

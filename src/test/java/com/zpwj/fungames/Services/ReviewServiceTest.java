@@ -59,9 +59,9 @@ class ReviewServiceTest {
     void createReview_userNotInLibrary_throws() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(User.builder().id(1L).build()));
         when(gamesRepository.findById(2L)).thenReturn(Optional.of(Games.builder().id(2L).build()));
-        when(userGameRepository.existsByUserIdAndGameId(1L,2L)).thenReturn(false);
+        when(userGameRepository.existsByUserIdAndGameId(1L, 2L)).thenReturn(false);
 
-        assertThrows(IllegalArgumentException.class, () -> reviewService.createReviewForGame("N","C",5f,2L,1L));
+        assertThrows(IllegalArgumentException.class, () -> reviewService.createReviewForGame("N", "C", 5f, 2L, 1L));
     }
 
     @Test
@@ -73,7 +73,7 @@ class ReviewServiceTest {
         when(reviewRepository.findById(10L)).thenReturn(Optional.of(review));
         when(userRepository.findById(2L)).thenReturn(Optional.of(other));
 
-        assertThrows(IllegalArgumentException.class, () -> reviewService.updateReview(10L, "N","C",5f,2L));
+        assertThrows(IllegalArgumentException.class, () -> reviewService.updateReview(10L, "N", "C", 5f, 2L));
     }
 
     @Test
