@@ -38,12 +38,12 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             adminSection.getStyle().set("margin-top", "var(--lumo-space-l)");
 
             Paragraph adminInstructions = new Paragraph(
-                "Jako administrator masz dostęp do:\n" +
-                "• Zarządzania gatunkami gier\n" +
-                "• Zarządzania platformami\n" +
-                "• Zarządzania wydawcami\n" +
-                "• Przeglądania wszystkich recenzji użytkowników\n" +
-                "• Moderacji zawartości"
+                    "Jako administrator masz dostęp do:\n" +
+                            "• Zarządzania gatunkami gier\n" +
+                            "• Zarządzania platformami\n" +
+                            "• Zarządzania wydawcami\n" +
+                            "• Przeglądania wszystkich recenzji użytkowników\n" +
+                            "• Moderacji zawartości"
             );
             adminInstructions.getStyle().set("white-space", "pre-line");
 
@@ -57,11 +57,11 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         generalSection.getStyle().set("margin-top", "var(--lumo-space-l)");
 
         Paragraph instructions = new Paragraph(
-            "Dostępne funkcjonalności:\n" +
-            "• Przeglądanie katalogu gier\n" +
-            "• Dodawanie gier do swojej biblioteki\n" +
-            "• Pisanie i czytanie recenzji\n" +
-            "• Zarządzanie swoją kolekcją gier"
+                "Dostępne funkcjonalności:\n" +
+                        "• Przeglądanie katalogu gier\n" +
+                        "• Dodawanie gier do swojej biblioteki\n" +
+                        "• Pisanie i czytanie recenzji\n" +
+                        "• Zarządzanie swoją kolekcją gier"
         );
         instructions.getStyle().set("white-space", "pre-line");
 

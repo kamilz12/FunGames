@@ -127,12 +127,12 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
                 .setResizable(true);
 
         reviewsGrid.addColumn(review -> {
-            String content = review.getContent();
-            if (content != null && content.length() > 100) {
-                return content.substring(0, 97) + "...";
-            }
-            return content;
-        })
+                    String content = review.getContent();
+                    if (content != null && content.length() > 100) {
+                        return content.substring(0, 97) + "...";
+                    }
+                    return content;
+                })
                 .setHeader("Treść")
                 .setAutoWidth(false)
                 .setWidth("250px")
@@ -162,14 +162,14 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
             String currentUsername = SecurityContextHolder.getUsername();
             boolean isAdmin = SecurityContextHolder.isAdmin();
             boolean canEdit = isAdmin || (review.getUser() != null && currentUsername != null &&
-                currentUsername.equals(review.getUser().getUsername()));
+                    currentUsername.equals(review.getUser().getUsername()));
 
             if (canEdit) {
                 Button editButton = new Button("✎", e -> openEditReviewDialog(review));
                 editButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
                 editButton.setWidthFull();
                 editButton.setTooltipText(isAdmin && !currentUsername.equals(review.getUser().getUsername()) ?
-                    "Edytuj recenzję (jako administrator)" : "Edytuj recenzję");
+                        "Edytuj recenzję (jako administrator)" : "Edytuj recenzję");
                 editButton.getStyle().set("min-width", "auto");
                 editButton.getStyle().set("padding", "4px 8px");
                 editButton.getStyle().set("font-size", "14px");
@@ -178,7 +178,7 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
                 deleteButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
                 deleteButton.setWidthFull();
                 deleteButton.setTooltipText(isAdmin && !currentUsername.equals(review.getUser().getUsername()) ?
-                    "Usuń recenzję (jako administrator)" : "Usuń recenzję");
+                        "Usuń recenzję (jako administrator)" : "Usuń recenzję");
                 deleteButton.getStyle().set("min-width", "auto");
                 deleteButton.getStyle().set("padding", "4px 8px");
                 deleteButton.getStyle().set("font-size", "14px");
@@ -432,7 +432,7 @@ public class GameDetailView extends VerticalLayout implements BeforeEnterObserve
         Button saveButton = new Button("Zapisz", e -> {
             try {
                 reviewService.update(review.getId(), nameField.getValue().trim(),
-                                   contentField.getValue().trim(), ratingField.getValue().floatValue());
+                        contentField.getValue().trim(), ratingField.getValue().floatValue());
                 Notification.show("Recenzja została zaktualizowana!")
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                 dialog.close();

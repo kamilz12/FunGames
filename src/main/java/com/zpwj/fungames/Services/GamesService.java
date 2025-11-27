@@ -62,7 +62,7 @@ public class GamesService {
         Genres genre = genresRepository.findById(genreId).orElseThrow(() -> new IllegalArgumentException("Nie znaleziono gatunku: " + genreId));
         Platforms platform = platformsRepository.findById(platformId).orElseThrow(() -> new IllegalArgumentException("Nie znaleziono platformy: " + platformId));
         Publisher publisher = publisherId != null ?
-            publisherRepository.findById(publisherId).orElseThrow(() -> new IllegalArgumentException("Nie znaleziono wydawcy: " + publisherId)) : null;
+                publisherRepository.findById(publisherId).orElseThrow(() -> new IllegalArgumentException("Nie znaleziono wydawcy: " + publisherId)) : null;
 
         Games g = Games.builder()
                 .title(title)
@@ -109,7 +109,7 @@ public class GamesService {
     @Transactional
     public void updateGameRating(Long gameId) {
         Games game = gamesRepository.findById(gameId)
-            .orElseThrow(() -> new IllegalArgumentException("Gra nie istnieje: " + gameId));
+                .orElseThrow(() -> new IllegalArgumentException("Gra nie istnieje: " + gameId));
 
         gamesRepository.save(game);
     }
