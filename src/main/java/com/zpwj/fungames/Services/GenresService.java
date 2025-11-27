@@ -118,7 +118,8 @@ public class GenresService {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             List<Map<String, Object>> genresData = objectMapper.readValue(jsonContent,
-                new TypeReference<List<Map<String, Object>>>() {});
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
 
             return importGenres(genresData);
         } catch (Exception e) {

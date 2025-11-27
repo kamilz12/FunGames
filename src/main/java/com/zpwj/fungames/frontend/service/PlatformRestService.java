@@ -37,13 +37,16 @@ public class PlatformRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Platforms>>() {});
+                return objectMapper.readValue(responseBody, new TypeReference<List<Platforms>>() {
+                });
             } else {
                 Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
                 if (pageResponse.containsKey("content")) {
-                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Platforms>>() {});
+                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Platforms>>() {
+                    });
                 } else {
-                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Platforms>>() {});
+                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Platforms>>() {
+                    });
                 }
             }
         }
@@ -74,7 +77,8 @@ public class PlatformRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Platforms>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Platforms>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania platform");
     }

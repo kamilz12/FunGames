@@ -26,16 +26,19 @@ public class ReviewService {
     public List<Review> getAllReviews() {
         return reviewRepository.findAll();
     }
+
     @Transactional
 
     public List<Review> getReviewsByGameId(Long gameId) {
         return reviewRepository.findByGameId(gameId);
     }
+
     @Transactional
 
     public List<Review> getReviewsByUserId(Long userId) {
         return reviewRepository.findByUserId(userId);
     }
+
     @Transactional
 
     public Review createReviewForGame(String name, String content, float rating, Long gameId, Long userId) {
@@ -115,6 +118,7 @@ public class ReviewService {
 
         return updatedReview;
     }
+
     @Transactional
 
     public void deleteReview(Long id, Long userId) {

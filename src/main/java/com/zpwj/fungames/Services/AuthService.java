@@ -32,6 +32,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
+
     @Transactional
     public AuthResponse login(AuthRequest request) throws AuthenticationException {
         authenticationManager.authenticate(
@@ -53,6 +54,7 @@ public class AuthService {
 
         return new AuthResponse(jwt, user.getUsername(), roles);
     }
+
     @Transactional
     public AuthResponse register(AuthRequest request) {
         if (userRepository.findByUsername(request.username()).isPresent()) {

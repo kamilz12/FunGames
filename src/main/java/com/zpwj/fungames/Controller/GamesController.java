@@ -79,6 +79,7 @@ public class GamesController {
         Games updated = gamesService.update(id, title, description, releaseYear, genreId, platformId, publisherId);
         return ResponseEntity.ok(updated);
     }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> delete(@PathVariable Long id) {

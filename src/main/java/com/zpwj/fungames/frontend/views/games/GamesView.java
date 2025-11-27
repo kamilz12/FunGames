@@ -240,12 +240,12 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
                 Long publisherId = publisherCombo.getValue() != null ? publisherCombo.getValue().getId() : null;
 
                 gameService.create(
-                    titleField.getValue(),
-                    descriptionField.getValue(),
-                    releaseYearField.getValue(),
-                    genreId,
-                    platformId,
-                    publisherId
+                        titleField.getValue(),
+                        descriptionField.getValue(),
+                        releaseYearField.getValue(),
+                        genreId,
+                        platformId,
+                        publisherId
                 );
 
                 Notification.show("Gra została dodana!")
@@ -262,7 +262,7 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
         Button cancelButton = new Button("Anuluj", e -> dialog.close());
 
         VerticalLayout formLayout = new VerticalLayout(
-            titleField, descriptionField, releaseYearField, genreCombo, platformCombo, publisherCombo
+                titleField, descriptionField, releaseYearField, genreCombo, platformCombo, publisherCombo
         );
         formLayout.setPadding(false);
 
@@ -331,13 +331,13 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
                 Long platformId = platformCombo.getValue() != null ? platformCombo.getValue().getId() : null;
 
                 gameService.update(
-                    game.getId(),
-                    titleField.getValue(),
-                    descriptionField.getValue(),
-                    releaseYearField.getValue(),
-                    genreId,
-                    platformId,
-                    publisherCombo.getValue() != null ? publisherCombo.getValue().getId() : null
+                        game.getId(),
+                        titleField.getValue(),
+                        descriptionField.getValue(),
+                        releaseYearField.getValue(),
+                        genreId,
+                        platformId,
+                        publisherCombo.getValue() != null ? publisherCombo.getValue().getId() : null
                 );
 
                 Notification.show("Gra została zaktualizowana!")
@@ -354,7 +354,7 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
         Button cancelButton = new Button("Anuluj", e -> dialog.close());
 
         VerticalLayout formLayout = new VerticalLayout(
-            titleField, descriptionField, releaseYearField, ratingLabel, genreCombo, platformCombo
+                titleField, descriptionField, releaseYearField, ratingLabel, genreCombo, platformCombo
         );
         formLayout.setPadding(false);
 

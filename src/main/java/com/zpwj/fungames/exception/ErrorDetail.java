@@ -5,7 +5,8 @@ public class ErrorDetail {
     private String message;
     private String code;
 
-    public ErrorDetail() {}
+    public ErrorDetail() {
+    }
 
     public ErrorDetail(String field, String message) {
         this.field = field;

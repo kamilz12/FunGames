@@ -12,7 +12,8 @@ public class ErrorResponse {
     private List<ErrorDetail> errors;
     private String errorId;
 
-    public ErrorResponse() {}
+    public ErrorResponse() {
+    }
 
     public ErrorResponse(int status, String error, String message, String path, List<ErrorDetail> errors, String errorId) {
         this.timestamp = Instant.now();

@@ -29,7 +29,8 @@ public class PublisherRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania wydawców");
     }
@@ -44,7 +45,8 @@ public class PublisherRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania wydawców");
     }

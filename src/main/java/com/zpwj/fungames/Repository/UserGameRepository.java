@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface UserGameRepository extends JpaRepository<UserGame, Long> {
 
     List<UserGame> findByUserId(Long userId);
+
     Optional<UserGame> findByUserIdAndGameId(Long userId, Long gameId);
 
     boolean existsByUserIdAndGameId(Long userId, Long gameId);

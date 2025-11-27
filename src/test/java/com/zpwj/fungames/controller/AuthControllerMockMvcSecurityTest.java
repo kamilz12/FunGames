@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {com.zpwj.fungames.Controller.AuthController.class, com.zpwj.fungames.Controller.GamesController.class})
 @AutoConfigureMockMvc
 @Import(AuthControllerMockMvcSecurityTest.TestConfig.class)
-
 class AuthControllerMockMvcSecurityTest {
 
     @TestConfiguration

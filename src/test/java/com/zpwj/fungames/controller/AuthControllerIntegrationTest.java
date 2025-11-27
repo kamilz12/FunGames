@@ -55,7 +55,8 @@ class AuthControllerIntegrationTest {
         // parse JSON and assert structure contains either `content` (page) or is a list
         String body = gamesResp.getBody();
         try {
-            Map page = objectMapper.readValue(body, new TypeReference<Map>() {});
+            Map page = objectMapper.readValue(body, new TypeReference<Map>() {
+            });
             assertTrue(page.containsKey("content"));
             Object content = page.get("content");
             assertTrue(content instanceof List);
@@ -64,16 +65,17 @@ class AuthControllerIntegrationTest {
             if (!list.isEmpty()) {
                 Object first = list.get(0);
                 assertTrue(first instanceof Map);
-                Map<?,?> firstMap = (Map<?,?>) first;
+                Map<?, ?> firstMap = (Map<?, ?>) first;
                 assertTrue(firstMap.containsKey("id"));
                 assertTrue(firstMap.containsKey("title"));
             }
         } catch (JsonMappingException e) {
             // maybe the response is a direct list
-            List<Map> list = objectMapper.readValue(body, new TypeReference<List<Map>>() {});
+            List<Map> list = objectMapper.readValue(body, new TypeReference<List<Map>>() {
+            });
             assertNotNull(list);
             if (!list.isEmpty()) {
-                Map<String,Object> first = list.get(0);
+                Map<String, Object> first = list.get(0);
                 assertTrue(first.containsKey("id"));
                 assertTrue(first.containsKey("title"));
             }

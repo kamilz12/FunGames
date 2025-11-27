@@ -29,7 +29,8 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania recenzji");
     }
@@ -44,7 +45,8 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania moich recenzji");
     }
@@ -59,7 +61,8 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {});
+            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
+            });
         }
         throw new RuntimeException("Błąd pobierania recenzji dla gry");
     }

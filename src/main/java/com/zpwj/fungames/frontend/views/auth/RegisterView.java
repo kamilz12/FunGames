@@ -44,7 +44,7 @@ public class RegisterView extends VerticalLayout {
         registerButton.setWidth("300px");
 
         Button backButton = new Button("Wróć do logowania", e ->
-            getUI().ifPresent(ui -> ui.navigate(LoginView.class))
+                getUI().ifPresent(ui -> ui.navigate(LoginView.class))
         );
         backButton.setWidth("300px");
 

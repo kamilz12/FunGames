@@ -43,6 +43,7 @@ public class UserGameService {
 
         return userGameRepository.save(userGame);
     }
+
     @Transactional
     public void removeGameFromUser(Long userId, Long gameId) {
         UserGame userGame = userGameRepository.findByUserIdAndGameId(userId, gameId)
