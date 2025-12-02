@@ -43,7 +43,7 @@ FunGames to kompleksowy system zarządzania grami wideo zbudowany w architekturz
 ├─────────────────────────────────┤
 │     Repositories (Dostęp do DB) │
 ├─────────────────────────────────┤
-│     Database (PostgreSQL/H2)    │
+│     Database (PostgreSQL)       │
 └─────────────────────────────────┘
 ```
 
@@ -63,75 +63,23 @@ com.zpwj.fungames
 └── exception/         # Globalna obsługa wyjątków
 ```
 
-## 🎨 Zastosowane Zasady SOLID
-
-Projekt został zaprojektowany z pełnym uwzględnieniem wszystkich 5 zasad SOLID:
-
-### ✅ **S** - Single Responsibility Principle
-- Każda klasa ma jedną odpowiedzialność
-- `GamesService` - tylko logika biznesowa gier
-- `GamesRepository` - tylko dostęp do danych
-- `GamesController` - tylko obsługa HTTP
-
-### ✅ **O** - Open/Closed Principle
-- `GamesSpecifications` - łatwo rozszerzalne o nowe kryteria bez modyfikacji
-- Spring Data Repositories - rozszerzalne o nowe metody
-
-### ✅ **L** - Liskov Substitution Principle
-- `UserDetailsService` - implementacja podstawialna
-- `AuthenticationProvider` - zgodność z kontraktem
-
-### ✅ **I** - Interface Segregation Principle
-- Małe, dedykowane DTOs (`AuthRequest`, `RegisterRequest`)
-- Repositories rozszerzają tylko potrzebne interfejsy
-
-### ✅ **D** - Dependency Inversion Principle
-- Wszystkie zależności przez Dependency Injection
-- Zależność od abstrakcji (interfaces), nie konkretnych klas
-
-**📖 Szczegółowa dokumentacja:** [docs/SOLID_PRINCIPLES.md](docs/SOLID_PRINCIPLES.md)
-
-## ✨ Czysty Kod (Clean Code)
-
-### Nazewnictwo:
-- ✅ Klasy: `PascalCase`
-- ✅ Metody: `camelCase` (czasowniki)
-- ✅ Zmienne: `camelCase` (rzeczowniki)
-- ✅ Stałe: `UPPER_SNAKE_CASE`
-
-### Praktyki:
-- ✅ Krótkie, jednozadaniowe metody
-- ✅ Dependency Injection przez konstruktor
-- ✅ Immutability (final fields, Java Records)
-- ✅ Optional dla wartości opcjonalnych
-- ✅ Walidacja danych wejściowych
-- ✅ Komentarze SOLID w kodzie
-
-**📖 Szczegółowa dokumentacja:** [docs/TESTS.md](docs/TESTS.md)
-
 ## 🔧 Uruchomienie Projektu
 
 ### Wymagania:
-- Java 17+
-- Gradle 8+
-- Docker (opcjonalnie)
+- Java 17+ (na potrzeby developmentu oraz uruchamiania testów)
+- Gradle 8+ (budowanie artefaktów)
+- Docker + Docker Compose (obowiązkowe do uruchomienia środowiska z bazą PostgreSQL)
 
-### Metoda 1: Lokalne uruchomienie
+> ℹ️ Aplikacja korzysta z PostgreSQL. Ze względu na zależności sieciowe i inicjalizację schematu dostęp do pełnej funkcjonalności jest możliwy wyłącznie poprzez środowisko uruchomione komendą `docker-compose up`.
+
+### Uruchomienie za pomocą Docker Compose:
 ```bash
-# Kompilacja
-./gradlew build
-
-# Uruchomienie
-./gradlew bootRun
+docker compose up
 ```
-
-### Metoda 2: Docker Compose
-```bash
-docker-compose up --build
-```
+Po podniesieniu kontenerów backend i frontend Vaadin są dostępne pod `http://localhost:8080/login`.
 
 ### Dostęp do aplikacji:
-- **Frontend Vaadin:** http://localhost:8080
+- **Frontend Vaadin:** http://localhost:8080 (ekran logowania: `/login`)
 - **REST API:** http://localhost:8080/api
 - **Swagger UI:** http://localhost:8080/api/swagger-ui.html - dokumentacja API 
 
@@ -146,19 +94,20 @@ docker-compose up --build
 - **Spring Security** - konfiguracja bezpieczeństwa
 - **@PreAuthorize** - kontrola dostępu na poziomie metod
 
-## 🚀 Git Workflow
+## 🤝 Wkład zespołu
+- **Sebastian Żurawski:** Projekt architektury backendu, funkcje użytkownika (rejestracja, recenzje, oceny, wyszukiwanie), zarządzanie katalogiem gier (dodawanie/edycja/usuwanie), integracja repozytoriów z PostgreSQL, zestaw testów usług oraz konfiguracja Swaggera i API administratora.
+- **Kamil Ziółkowski:** Widoki Vaadin (logowanie `/login`, moduły autoryzacji (JWT, Spring Security), katalog gier, biblioteka użytkownika), konfiguracja Docker/Docker Compose wraz z bazą, przygotowanie dokumentacji użytkownika i harmonogramu.
 
-### Struktura commitów:
-```
-main
-├── feat: implement JWT authentication system
-├── feat: implement games management system
-├── feat: implement reviews system
-├── feat: implement user library system
-└── feat: implement genres, platforms, publishers management
-```
+## 🗓️ Harmonogram Rozwoju
+
+| Etap | Czas trwania | Kluczowe zadania | Zależności | Efekt końcowy |
+| --- |--------------| --- | --- | --- |
+| Analiza i planowanie | 2 tygodnie   | Warsztaty produktowe, model dziedzinowy, user stories i backlog, architektura wysokiego poziomu | Brak | Zatwierdzony zakres, priorytety i artefakty analityczne |
+| Fundament backendu | 2 tygodnie   | Implementacja kontrolerów, serwisów i repozytoriów `src/main/java`, migracje DB, kontrakty API, pierwsze testy usług | Backlog z etapu analizy | Działające REST API z testową bazą i spójnymi DTO |
+| Moduły Vaadin | 2 tygodnie   | Widoki katalogu, biblioteki i recenzji w `src/main/frontend`, integracja z API, UX/UI | Stabilne endpointy backendu | Spójny interfejs pokrywający scenariusze użytkownika |
+| Bezpieczeństwo i testy | 2 tygodnie   | Konfiguracja Spring Security/JWT, testy integracyjne i jednostkowe w `src/test/java`, pokrycie ról, audyt uprawnień | Działający backend i UI | Utwardzona autoryzacja, raporty pokrycia i pipeline testowy |
+| Wdrożenie i monitoring | 2 tygodnie   | Optymalizacja `Dockerfile` i `docker-compose.yml`, CI/CD, logowanie/monitoring, alerty | Ukończone funkcje i testy | Środowisko produkcyjne z obserwowalnością i planem utrzymaniowym |
 
 ## 👨‍💻 Autor
 
 Projekt stworzony jako projekt zaliczeniowy z zastosowaniem najlepszych praktyk programowania.
-

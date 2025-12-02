@@ -50,6 +50,27 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+
+    // Dodaj Mockito jako Java agent aby uniknąć ostrzeżeń o dynamic loading
+    jvmArgs '-javaagent:' + configurations.testRuntimeClasspath.find { it.name.contains('byte-buddy-agent') }
+
+    // Ukryj ostrzeżenie o dynamic agent loading
+    jvmArgs '-XX:+EnableDynamicAgentLoading'
+}
+
+// Wyłącz vaadinPrepareFrontend podczas testów
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(':test')) {
+        tasks.named('vaadinPrepareFrontend').configure {
+            enabled = false
+        }
+    }
+}
+
+vaadin {
+    // Pomiń pnpmInstall i vaadinPrepareFrontend w trybie development
+    pnpmEnable = true
+    productionMode = false
 }
 
 // Wyłącz vaadinPrepareFrontend podczas testów
