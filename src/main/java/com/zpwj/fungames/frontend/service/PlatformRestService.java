@@ -15,6 +15,9 @@ import java.util.Map;
 
 @Service
 public class PlatformRestService {
+    private static final TypeReference<List<Platforms>> PLATFORMS_LIST_TYPE = new TypeReference<List<Platforms>>() {};
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String baseUrl = "http://localhost:8080/api/platforms";
@@ -37,16 +40,13 @@ public class PlatformRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Platforms>>() {
-                });
+                return objectMapper.readValue(responseBody, PLATFORMS_LIST_TYPE);
             } else {
-                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
+                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, MAP_TYPE);
                 if (pageResponse.containsKey("content")) {
-                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Platforms>>() {
-                    });
+                    return objectMapper.convertValue(pageResponse.get("content"), PLATFORMS_LIST_TYPE);
                 } else {
-                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Platforms>>() {
-                    });
+                    return objectMapper.convertValue(pageResponse, PLATFORMS_LIST_TYPE);
                 }
             }
         }
@@ -77,8 +77,7 @@ public class PlatformRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Platforms>>() {
-            });
+            return objectMapper.readValue(response.body(), PLATFORMS_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania platform");
     }

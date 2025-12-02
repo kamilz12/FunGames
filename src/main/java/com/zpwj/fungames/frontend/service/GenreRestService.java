@@ -15,6 +15,9 @@ import java.util.Map;
 
 @Service
 public class GenreRestService {
+    private static final TypeReference<List<Genres>> GENRES_LIST_TYPE = new TypeReference<List<Genres>>() {};
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String baseUrl = "http://localhost:8080/api/genres";
@@ -37,16 +40,13 @@ public class GenreRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Genres>>() {
-                });
+                return objectMapper.readValue(responseBody, GENRES_LIST_TYPE);
             } else {
-                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
+                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, MAP_TYPE);
                 if (pageResponse.containsKey("content")) {
-                    return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Genres>>() {
-                    });
+                    return objectMapper.convertValue(pageResponse.get("content"), GENRES_LIST_TYPE);
                 } else {
-                    return objectMapper.convertValue(pageResponse, new TypeReference<List<Genres>>() {
-                    });
+                    return objectMapper.convertValue(pageResponse, GENRES_LIST_TYPE);
                 }
             }
         }

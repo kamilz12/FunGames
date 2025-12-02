@@ -133,7 +133,7 @@ docker-compose up --build
 ### Dostęp do aplikacji:
 - **Frontend Vaadin:** http://localhost:8080
 - **REST API:** http://localhost:8080/api
-- **Swagger UI:** http://localhost:8080/swagger-ui.html - dokumentacja API 
+- **Swagger UI:** http://localhost:8080/api/swagger-ui.html - dokumentacja API 
 
 ### Domyślne konta:
 - **Admin:** `admin` / `admin123`
