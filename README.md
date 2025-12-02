@@ -107,30 +107,6 @@ Projekt został zaprojektowany z pełnym uwzględnieniem wszystkich 5 zasad SOLI
 - ✅ Walidacja danych wejściowych
 - ✅ Komentarze SOLID w kodzie
 
-**📖 Szczegółowa dokumentacja:** [docs/CLEAN_CODE.md](docs/CLEAN_CODE.md)
-
-## 🧪 Testy
-
-### Testy Jednostkowe (Unit Tests):
-- `AuthServiceTest`
-- `GamesServiceTest`
-- `GenresServiceTest`
-- `PlatformsServiceTest`
-- `PublisherServiceTest`
-- `ReviewServiceTest`
-- `UserGameServiceTest`
-- `JwtServiceTest`
-
-### Testy Integracyjne (Integration Tests):
-- `AuthControllerIntegrationTest` - POST /api/auth/login, /register
-- `GamesControllerIntegrationTest` - GET, POST, PUT, DELETE /api/games
-- `GenresControllerIntegrationTest` - pełny CRUD
-- `PlatformsControllerIntegrationTest` - pełny CRUD
-- `PublisherControllerIntegrationTest` - pełny CRUD
-- `ReviewControllerIntegrationTest` - pełny CRUD
-- `AuthControllerMockMvcSecurityTest` - testy bezpieczeństwa
-
-**📊 Pokrycie:** 15+ klas testowych  
 **📖 Szczegółowa dokumentacja:** [docs/TESTS.md](docs/TESTS.md)
 
 ## 🔧 Uruchomienie Projektu
@@ -157,51 +133,14 @@ docker-compose up --build
 ### Dostęp do aplikacji:
 - **Frontend Vaadin:** http://localhost:8080
 - **REST API:** http://localhost:8080/api
-- **Swagger UI:** http://localhost:8080/swagger-ui.html
-- **H2 Console** (dev): http://localhost:8080/h2-console
+- **Swagger UI:** http://localhost:8080/swagger-ui.html - dokumentacja API 
 
 ### Domyślne konta:
-- **Admin:** `admin` / `admin`
-- **User:** `user` / `user`
-
-## 📡 API Endpoints
-
-### Authentication
-```
-POST /api/auth/register  - Rejestracja
-POST /api/auth/login     - Logowanie (zwraca JWT token)
-```
-
-### Games
-```
-GET    /api/games              - Lista gier (z filtrowaniem)
-GET    /api/games/{id}         - Szczegóły gry
-POST   /api/games              - Dodaj grę (ADMIN)
-PUT    /api/games/{id}         - Aktualizuj grę (ADMIN)
-DELETE /api/games/{id}         - Usuń grę (ADMIN)
-GET    /api/games/my-games     - Moja biblioteka
-POST   /api/games/{id}/add-to-library
-```
-
-### Genres, Platforms, Publishers
-```
-GET    /api/{resource}         - Lista
-POST   /api/{resource}         - Dodaj (ADMIN)
-PUT    /api/{resource}/{id}    - Aktualizuj (ADMIN)
-DELETE /api/{resource}/{id}    - Usuń (ADMIN)
-```
-
-### Reviews
-```
-GET    /api/reviews            - Lista recenzji
-POST   /api/reviews            - Dodaj recenzję
-PUT    /api/reviews/{id}       - Aktualizuj recenzję
-DELETE /api/reviews/{id}       - Usuń recenzję
-```
+- **Admin:** `admin` / `admin123`
 
 ## 🔐 Bezpieczeństwo
 
-- **JWT Authentication** - tokeny ważne 24h
+- **JWT Authentication** - tokeny JWT
 - **Role-based Authorization** - ADMIN, USER
 - **Password Encryption** - BCrypt
 - **Spring Security** - konfiguracja bezpieczeństwa
