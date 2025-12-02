@@ -15,6 +15,8 @@ import java.util.Map;
 
 @Service
 public class ReviewRestService {
+    private static final TypeReference<List<Review>> REVIEW_LIST_TYPE = new TypeReference<List<Review>>() {};
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String baseUrl = "http://localhost:8080/api/reviews";
@@ -29,8 +31,7 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
-            });
+            return objectMapper.readValue(response.body(), REVIEW_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania recenzji");
     }
@@ -45,8 +46,7 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
-            });
+            return objectMapper.readValue(response.body(), REVIEW_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania moich recenzji");
     }
@@ -61,8 +61,7 @@ public class ReviewRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Review>>() {
-            });
+            return objectMapper.readValue(response.body(), REVIEW_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania recenzji dla gry");
     }

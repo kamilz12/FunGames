@@ -51,3 +51,19 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// Wyłącz vaadinPrepareFrontend podczas testów
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(':test')) {
+        tasks.named('vaadinPrepareFrontend').configure {
+            enabled = false
+        }
+    }
+}
+
+vaadin {
+    // Pomiń pnpmInstall i vaadinPrepareFrontend w trybie development
+    pnpmEnable = true
+    productionMode = false
+}
+

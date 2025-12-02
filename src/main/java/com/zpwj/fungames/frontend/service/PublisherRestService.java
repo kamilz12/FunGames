@@ -15,6 +15,8 @@ import java.util.Map;
 
 @Service
 public class PublisherRestService {
+    private static final TypeReference<List<Publisher>> PUBLISHER_LIST_TYPE = new TypeReference<List<Publisher>>() {};
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String baseUrl = "http://localhost:8080/api/publishers";
@@ -29,8 +31,7 @@ public class PublisherRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {
-            });
+            return objectMapper.readValue(response.body(), PUBLISHER_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania wydawców");
     }
@@ -45,8 +46,7 @@ public class PublisherRestService {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            return objectMapper.readValue(response.body(), new TypeReference<List<Publisher>>() {
-            });
+            return objectMapper.readValue(response.body(), PUBLISHER_LIST_TYPE);
         }
         throw new RuntimeException("Błąd pobierania wydawców");
     }

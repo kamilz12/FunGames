@@ -18,6 +18,9 @@ import java.util.Map;
 
 @Service
 public class GameRestService {
+    private static final TypeReference<List<Games>> GAMES_LIST_TYPE = new TypeReference<List<Games>>() {};
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String baseUrl = "http://localhost:8080/api/games";
@@ -41,12 +44,10 @@ public class GameRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {
-                });
+                return objectMapper.readValue(responseBody, GAMES_LIST_TYPE);
             } else {
-                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
-                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {
-                });
+                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, MAP_TYPE);
+                return objectMapper.convertValue(pageResponse.get("content"), GAMES_LIST_TYPE);
             }
         }
 
@@ -106,12 +107,10 @@ public class GameRestService {
             String responseBody = response.body();
 
             if (responseBody.trim().startsWith("[")) {
-                return objectMapper.readValue(responseBody, new TypeReference<List<Games>>() {
-                });
+                return objectMapper.readValue(responseBody, GAMES_LIST_TYPE);
             } else {
-                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, Map.class);
-                return objectMapper.convertValue(pageResponse.get("content"), new TypeReference<List<Games>>() {
-                });
+                Map<String, Object> pageResponse = objectMapper.readValue(responseBody, MAP_TYPE);
+                return objectMapper.convertValue(pageResponse.get("content"), GAMES_LIST_TYPE);
             }
         }
         throw new RuntimeException("Błąd wyszukiwania gier");
