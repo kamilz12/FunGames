@@ -24,7 +24,6 @@ public class OpenApiConfig {
         localServer.setUrl("http://localhost:8080");
         localServer.setDescription("Local development server");
 
-
         return new OpenAPI()
                 .servers(List.of(localServer))
                 .info(new Info()
