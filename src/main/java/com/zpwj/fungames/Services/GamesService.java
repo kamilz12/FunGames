@@ -22,9 +22,15 @@ import java.util.Optional;
 
 import static com.zpwj.fungames.Services.GamesSpecifications.*;
 
+/**
+ * SOLID Principles Applied:
+ * - SRP (Single Responsibility Principle): Ta klasa odpowiada TYLKO za logikę biznesową gier
+ * - DIP (Dependency Inversion Principle): Zależności wstrzykiwane przez interfejsy (repositories)
+ */
 @Service
 @RequiredArgsConstructor
 public class GamesService {
+    // DIP: Zależności od abstrakcji (interfejsów Repository), nie konkretnych implementacji
     private final GamesRepository gamesRepository;
     private final GenresRepository genresRepository;
     private final PlatformsRepository platformsRepository;
