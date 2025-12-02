@@ -20,11 +20,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * SOLID Principles Applied:
+ * - SRP (Single Responsibility Principle): Kontroler odpowiada TYLKO za obsługę HTTP requests dla gier
+ * - DIP (Dependency Inversion Principle): Zależności od serwisów wstrzykiwane przez konstruktor
+ */
 @RestController
 @RequestMapping("/api/games")
 @RequiredArgsConstructor
 public class GamesController {
 
+    // DIP: Zależności od abstrakcji serwisów
     private final GamesService gamesService;
     private final UserGameService userGameService;
 

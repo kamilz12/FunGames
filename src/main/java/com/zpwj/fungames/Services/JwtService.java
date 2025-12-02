@@ -14,11 +14,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+/**
+ * SOLID Principles Applied:
+ * - SRP (Single Responsibility Principle): Odpowiada TYLKO za zarządzanie tokenami JWT
+ *   (generowanie, walidacja, ekstrakcja danych)
+ * - DIP (Dependency Inversion Principle): Zależy od abstrakcji UserDetails, nie konkretnych klas
+ */
 @Service
 public class JwtService {
 
     private static final String SECRET_KEY = "NDYzZjVhNzgxNDE0Njk2ZDYyNmIzYzU3MzczODMwNDE=";
 
+    // SRP: Metody wyspecjalizowane - każda robi jedną rzecz
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
