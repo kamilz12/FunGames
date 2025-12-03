@@ -4,12 +4,7 @@ import com.zpwj.fungames.Model.Games;
 import com.zpwj.fungames.Model.Genres;
 import com.zpwj.fungames.Model.Platforms;
 import com.zpwj.fungames.Model.Publisher;
-import com.zpwj.fungames.Repository.GamesRepository;
-import com.zpwj.fungames.Repository.GenresRepository;
-import com.zpwj.fungames.Repository.PlatformsRepository;
-import com.zpwj.fungames.Repository.PublisherRepository;
-import com.zpwj.fungames.Repository.ReviewRepository;
-import com.zpwj.fungames.Repository.UserGameRepository;
+import com.zpwj.fungames.Repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,15 +17,9 @@ import java.util.Optional;
 
 import static com.zpwj.fungames.Services.GamesSpecifications.*;
 
-/**
- * SOLID Principles Applied:
- * - SRP (Single Responsibility Principle): Ta klasa odpowiada TYLKO za logikę biznesową gier
- * - DIP (Dependency Inversion Principle): Zależności wstrzykiwane przez interfejsy (repositories)
- */
 @Service
 @RequiredArgsConstructor
 public class GamesService {
-    // DIP: Zależności od abstrakcji (interfejsów Repository), nie konkretnych implementacji
     private final GamesRepository gamesRepository;
     private final GenresRepository genresRepository;
     private final PlatformsRepository platformsRepository;

@@ -2,8 +2,8 @@ package com.zpwj.fungames.frontend.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zpwj.fungames.Request.AuthRequest;
-import com.zpwj.fungames.Response.AuthResponse;
 import com.zpwj.fungames.Request.RegisterRequest;
+import com.zpwj.fungames.Response.AuthResponse;
 import com.zpwj.fungames.frontend.security.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 

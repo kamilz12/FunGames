@@ -3,14 +3,7 @@ package com.zpwj.fungames.Services;
 import com.zpwj.fungames.Model.Games;
 import org.springframework.data.jpa.domain.Specification;
 
-/**
- * SOLID Principles Applied:
- * - OCP (Open/Closed Principle): Klasa otwarta na rozszerzenia (nowe specyfikacje)
- *   bez modyfikacji istniejącego kodu. Każde nowe kryterium wyszukiwania = nowa metoda.
- * - SRP (Single Responsibility Principle): Odpowiada TYLKO za tworzenie specyfikacji zapytań dla Games
- */
 public class GamesSpecifications {
-    // OCP: Możemy dodawać nowe metody specyfikacji bez zmiany istniejących
     public static Specification<Games> titleContains(String q) {
         return (root, query, cb) -> q == null || q.isBlank() ? null : cb.like(cb.lower(root.get("title")), "%" + q.toLowerCase() + "%");
     }

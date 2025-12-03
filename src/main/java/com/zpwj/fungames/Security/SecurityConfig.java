@@ -20,23 +20,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * SOLID Principles Applied:
- * - SRP (Single Responsibility Principle): Odpowiada TYLKO za konfigurację bezpieczeństwa
- * - DIP (Dependency Inversion Principle): Wszystkie zależności przez abstrakcje (interfejsy)
- * - LSP (Liskov Substitution Principle): Implementacje UserDetailsService i AuthenticationProvider
- *   mogą być podstawione przez inne implementacje
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
-    // DIP: Zależność od abstrakcji Repository
     private final UserRepository userRepository;
 
-    // DIP: Metoda zwraca SecurityFilterChain i przyjmuje abstrakcje jako parametry
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthFilter, AuthenticationProvider authenticationProvider) throws Exception {
         http
@@ -90,29 +81,24 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // DIP: Zależności wstrzykiwane przez parametry
     @Bean
     public JwtAuthenticationFilter jwtAuthFilter(JwtService jwtService, UserDetailsService userDetailsService) {
         return new JwtAuthenticationFilter(jwtService, userDetailsService);
     }
 
-    // LSP: Nasza implementacja UserDetailsService może być użyta wszędzie,
-    // gdzie oczekiwany jest UserDetailsService (zgodność z kontraktem interfejsu)
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Użytkownik nie został znaleziony"));
     }
 
-    // DIP: Zwracamy AuthenticationProvider (abstrakcję), nie konkretną implementację
-    // LSP: DaoAuthenticationProvider podstawiamy jako AuthenticationProvider
     @Bean
     public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder);
 
-        return authProvider; // Zwracamy jako abstrakcję
+        return authProvider;
     }
 
     @Bean

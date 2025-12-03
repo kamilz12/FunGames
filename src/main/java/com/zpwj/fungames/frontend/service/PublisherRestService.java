@@ -15,7 +15,8 @@ import java.util.Map;
 
 @Service
 public class PublisherRestService {
-    private static final TypeReference<List<Publisher>> PUBLISHER_LIST_TYPE = new TypeReference<List<Publisher>>() {};
+    private static final TypeReference<List<Publisher>> PUBLISHER_LIST_TYPE = new TypeReference<List<Publisher>>() {
+    };
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();

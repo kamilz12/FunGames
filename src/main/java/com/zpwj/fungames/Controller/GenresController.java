@@ -83,9 +83,6 @@ public class GenresController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Importuje gatunki z pliku JSON
-     */
     @PostMapping("/import")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> importGenres(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {

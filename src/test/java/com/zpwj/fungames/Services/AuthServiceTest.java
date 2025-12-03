@@ -77,7 +77,6 @@ class AuthServiceTest {
     @Test
     void login_success_returnsAuthResponse() {
         AuthRequest req = new AuthRequest("u", "p");
-        // do not throw from authenticationManager.authenticate
         User user = User.builder().username("u").password("enc").roles(Set.of()).build();
         when(userRepository.findByUsername("u")).thenReturn(Optional.of(user));
         when(userDetailsService.loadUserByUsername("u")).thenReturn(mock(UserDetails.class));

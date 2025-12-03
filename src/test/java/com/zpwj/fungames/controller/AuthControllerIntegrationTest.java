@@ -26,7 +26,6 @@ class AuthControllerIntegrationTest {
 
     @Test
     void register_then_useToken_forProtectedEndpoint() throws Exception {
-        // 1) Register a new user
         String username = "integuser" + System.currentTimeMillis();
         String password = "pass123";
         String registerJson = String.format("{\"username\":\"%s\",\"password\":\"%s\",\"confirmPassword\":\"%s\"}", username, password, password);
@@ -43,7 +42,6 @@ class AuthControllerIntegrationTest {
         String token = (String) regResp.getBody().get("token");
         assertNotNull(token);
 
-        // 2) Use token to access protected endpoint
         HttpHeaders authHeaders = new HttpHeaders();
         authHeaders.setBearerAuth(token);
         HttpEntity<Void> authEntity = new HttpEntity<>(authHeaders);
@@ -52,7 +50,6 @@ class AuthControllerIntegrationTest {
         assertEquals(HttpStatus.OK, gamesResp.getStatusCode());
         assertNotNull(gamesResp.getBody());
 
-        // parse JSON and assert structure contains either `content` (page) or is a list
         String body = gamesResp.getBody();
         try {
             Map page = objectMapper.readValue(body, new TypeReference<Map>() {
@@ -60,7 +57,6 @@ class AuthControllerIntegrationTest {
             assertTrue(page.containsKey("content"));
             Object content = page.get("content");
             assertTrue(content instanceof List);
-            // if list is not empty, check fields on first element
             List<?> list = (List<?>) content;
             if (!list.isEmpty()) {
                 Object first = list.get(0);
@@ -70,7 +66,6 @@ class AuthControllerIntegrationTest {
                 assertTrue(firstMap.containsKey("title"));
             }
         } catch (JsonMappingException e) {
-            // maybe the response is a direct list
             List<Map> list = objectMapper.readValue(body, new TypeReference<List<Map>>() {
             });
             assertNotNull(list);
@@ -95,14 +90,12 @@ class AuthControllerIntegrationTest {
         ResponseEntity<Map> regResp = restTemplate.postForEntity("/api/auth/register", regEntity, Map.class);
         assertEquals(HttpStatus.CREATED, regResp.getStatusCode());
 
-        // Now perform login
         String loginJson = String.format("{\"username\":\"%s\",\"password\":\"%s\"}", username, password);
         HttpEntity<String> loginEntity = new HttpEntity<>(loginJson, headers);
         ResponseEntity<Map> loginResp = restTemplate.postForEntity("/api/auth/login", loginEntity, Map.class);
 
         assertEquals(HttpStatus.OK, loginResp.getStatusCode());
         assertNotNull(loginResp.getBody());
-        // login endpoint returns AuthResponse (token, username, roles)
         assertTrue(loginResp.getBody().containsKey("token"));
     }
 }

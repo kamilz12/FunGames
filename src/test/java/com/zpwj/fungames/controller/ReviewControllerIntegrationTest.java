@@ -7,16 +7,16 @@ import com.zpwj.fungames.Model.User;
 import com.zpwj.fungames.Services.ReviewService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -60,7 +60,6 @@ class ReviewControllerIntegrationTest {
 
     @Test
     void createReview_requiresAuth() throws Exception {
-        // POST /api/reviews/game/{gameId} requires AuthenticationPrincipal - provide domain User as principal
         String body = "{\"name\":\"X\",\"content\":\"Y\",\"rating\":8}";
 
         User domainUser = User.builder().id(1L).username("user").password("pass").build();

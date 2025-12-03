@@ -15,7 +15,8 @@ import java.util.Map;
 
 @Service
 public class ReviewRestService {
-    private static final TypeReference<List<Review>> REVIEW_LIST_TYPE = new TypeReference<List<Review>>() {};
+    private static final TypeReference<List<Review>> REVIEW_LIST_TYPE = new TypeReference<List<Review>>() {
+    };
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();

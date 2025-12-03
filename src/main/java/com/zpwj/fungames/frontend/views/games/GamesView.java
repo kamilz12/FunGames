@@ -439,7 +439,6 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
         dialog.setHeaderTitle("Eksportuj gry do JSON");
         dialog.setWidth("600px");
 
-        // ComboBox z predefiniowanymi lokalizacjami
         ComboBox<String> locationCombo = new ComboBox<>("Wybierz lokalizację");
         String userHome = System.getProperty("user.home");
         locationCombo.setItems(
@@ -451,13 +450,11 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
         locationCombo.setValue(userHome + "/Downloads");
         locationCombo.setWidthFull();
 
-        // Pole tekstowe dla własnej ścieżki
         TextField customPathField = new TextField("Własna ścieżka");
         customPathField.setPlaceholder("Wpisz pełną ścieżkę do katalogu");
         customPathField.setWidthFull();
         customPathField.setVisible(false);
 
-        // Pokaż pole tekstowe gdy wybrano "Własna ścieżka..."
         locationCombo.addValueChangeListener(event -> {
             customPathField.setVisible("Własna ścieżka...".equals(event.getValue()));
         });
@@ -482,7 +479,6 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
                     finalPath = selectedLocation;
                 }
 
-                // Wywołaj serwis do eksportu
                 gameService.exportGames(finalPath);
 
                 String fullPath = finalPath + "/games_export.json";

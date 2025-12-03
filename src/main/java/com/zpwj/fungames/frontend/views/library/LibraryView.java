@@ -14,7 +14,6 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import com.zpwj.fungames.Model.Games;
-import com.zpwj.fungames.Model.Publisher;
 import com.zpwj.fungames.frontend.security.SecurityContextHolder;
 import com.zpwj.fungames.frontend.service.GameRestService;
 import com.zpwj.fungames.frontend.views.MainLayout;

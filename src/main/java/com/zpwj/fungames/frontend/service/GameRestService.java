@@ -18,8 +18,10 @@ import java.util.Map;
 
 @Service
 public class GameRestService {
-    private static final TypeReference<List<Games>> GAMES_LIST_TYPE = new TypeReference<List<Games>>() {};
-    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+    private static final TypeReference<List<Games>> GAMES_LIST_TYPE = new TypeReference<List<Games>>() {
+    };
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {
+    };
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -310,7 +312,6 @@ public class GameRestService {
                 targetPath = java.nio.file.Paths.get(System.getProperty("user.home"), "Downloads", fileName);
             }
 
-            // Utwórz katalog jeśli nie istnieje
             java.nio.file.Files.createDirectories(targetPath.getParent());
 
             java.nio.file.Files.write(targetPath, fileData);

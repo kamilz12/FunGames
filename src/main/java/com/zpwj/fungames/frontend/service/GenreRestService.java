@@ -15,8 +15,10 @@ import java.util.Map;
 
 @Service
 public class GenreRestService {
-    private static final TypeReference<List<Genres>> GENRES_LIST_TYPE = new TypeReference<List<Genres>>() {};
-    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+    private static final TypeReference<List<Genres>> GENRES_LIST_TYPE = new TypeReference<List<Genres>>() {
+    };
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {
+    };
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();

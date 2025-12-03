@@ -1,8 +1,8 @@
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.5.6'
-	id 'io.spring.dependency-management' version '1.1.7'
-	id 'com.vaadin' version '24.7.6'
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.vaadin' version '24.7.6'
 }
 
 group = 'com.zpwj'
@@ -31,6 +31,10 @@ dependencies {
 
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
 
+    // JAXB - wymagane dla Swagger/OpenAPI w Java 11+
+    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.0'
+    implementation 'org.glassfish.jaxb:jaxb-runtime:4.0.2'
+
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
@@ -51,14 +55,10 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 
-    // Dodaj Mockito jako Java agent aby uniknąć ostrzeżeń o dynamic loading
     jvmArgs '-javaagent:' + configurations.testRuntimeClasspath.find { it.name.contains('byte-buddy-agent') }
-
-    // Ukryj ostrzeżenie o dynamic agent loading
     jvmArgs '-XX:+EnableDynamicAgentLoading'
 }
 
-// Wyłącz vaadinPrepareFrontend podczas testów
 gradle.taskGraph.whenReady { graph ->
     if (graph.hasTask(':test')) {
         tasks.named('vaadinPrepareFrontend').configure {
@@ -68,22 +68,6 @@ gradle.taskGraph.whenReady { graph ->
 }
 
 vaadin {
-    // Pomiń pnpmInstall i vaadinPrepareFrontend w trybie development
-    pnpmEnable = true
-    productionMode = false
-}
-
-// Wyłącz vaadinPrepareFrontend podczas testów
-gradle.taskGraph.whenReady { graph ->
-    if (graph.hasTask(':test')) {
-        tasks.named('vaadinPrepareFrontend').configure {
-            enabled = false
-        }
-    }
-}
-
-vaadin {
-    // Pomiń pnpmInstall i vaadinPrepareFrontend w trybie development
     pnpmEnable = true
     productionMode = false
 }

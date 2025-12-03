@@ -15,8 +15,10 @@ import java.util.Map;
 
 @Service
 public class PlatformRestService {
-    private static final TypeReference<List<Platforms>> PLATFORMS_LIST_TYPE = new TypeReference<List<Platforms>>() {};
-    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {};
+    private static final TypeReference<List<Platforms>> PLATFORMS_LIST_TYPE = new TypeReference<List<Platforms>>() {
+    };
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<Map<String, Object>>() {
+    };
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
