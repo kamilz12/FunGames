@@ -95,8 +95,8 @@ Po podniesieniu kontenerów backend i frontend Vaadin są dostępne pod `http://
 - **@PreAuthorize** - kontrola dostępu na poziomie metod
 
 ## 🤝 Wkład zespołu
-- **Sebastian Żurawski:** Projekt architektury backendu, funkcje użytkownika (rejestracja, recenzje, oceny, wyszukiwanie), zarządzanie katalogiem gier (dodawanie/edycja/usuwanie), integracja repozytoriów z PostgreSQL, zestaw testów usług oraz konfiguracja Swaggera i API administratora.
-- **Kamil Ziółkowski:** Widoki Vaadin (logowanie `/login`, moduły autoryzacji (JWT, Spring Security), katalog gier, biblioteka użytkownika), konfiguracja Docker/Docker Compose wraz z bazą, przygotowanie dokumentacji użytkownika i harmonogramu.
+- **Sebastian Żurawski:** Projekt architektury backendu, funkcje użytkownika (rejestracja, recenzje, oceny, wyszukiwanie), zarządzanie katalogiem gier (dodawanie/edycja/usuwanie), integracja repozytoriów z PostgreSQL, zestaw testów usług i API administratora.
+- **Kamil Ziółkowski:** Widoki Vaadin (logowanie `/login`, moduły autoryzacji (JWT, Spring Security), katalog gier, biblioteka użytkownika), konfiguracja Docker/Docker Compose wraz z bazą, przygotowanie dokumentacji użytkownika i harmonogramu, konfiguracja Swaggera.
 
 ## 🗓️ Harmonogram Rozwoju
 
