@@ -435,17 +435,75 @@ public class GamesView extends VerticalLayout implements BeforeEnterObserver {
     }
 
     private void exportGames() {
-        try {
-            // Wywołaj serwis do eksportu
-            gameService.exportGames();
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle("Eksportuj gry do JSON");
+        dialog.setWidth("600px");
 
-            String downloadsPath = System.getProperty("user.home") + "/Downloads/games_export.json";
-            Notification.show("Gry zostały pomyślnie wyeksportowane! Plik został zapisany w: " + downloadsPath)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        } catch (Exception e) {
-            Notification.show("Błąd podczas eksportu: " + e.getMessage())
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
+        // ComboBox z predefiniowanymi lokalizacjami
+        ComboBox<String> locationCombo = new ComboBox<>("Wybierz lokalizację");
+        String userHome = System.getProperty("user.home");
+        locationCombo.setItems(
+                userHome + "/Downloads",
+                userHome + "/Desktop",
+                userHome + "/Documents",
+                "Własna ścieżka..."
+        );
+        locationCombo.setValue(userHome + "/Downloads");
+        locationCombo.setWidthFull();
+
+        // Pole tekstowe dla własnej ścieżki
+        TextField customPathField = new TextField("Własna ścieżka");
+        customPathField.setPlaceholder("Wpisz pełną ścieżkę do katalogu");
+        customPathField.setWidthFull();
+        customPathField.setVisible(false);
+
+        // Pokaż pole tekstowe gdy wybrano "Własna ścieżka..."
+        locationCombo.addValueChangeListener(event -> {
+            customPathField.setVisible("Własna ścieżka...".equals(event.getValue()));
+        });
+
+        Span infoLabel = new Span("Plik zostanie zapisany jako 'games_export.json' w wybranej lokalizacji.");
+        infoLabel.getStyle().set("font-size", "var(--lumo-font-size-s)")
+                .set("color", "var(--lumo-secondary-text-color)");
+
+        Button exportButton = new Button("Eksportuj", e -> {
+            try {
+                String selectedLocation = locationCombo.getValue();
+                String finalPath;
+
+                if ("Własna ścieżka...".equals(selectedLocation)) {
+                    finalPath = customPathField.getValue();
+                    if (finalPath == null || finalPath.trim().isEmpty()) {
+                        Notification.show("Proszę podać ścieżkę do katalogu")
+                                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                        return;
+                    }
+                } else {
+                    finalPath = selectedLocation;
+                }
+
+                // Wywołaj serwis do eksportu
+                gameService.exportGames(finalPath);
+
+                String fullPath = finalPath + "/games_export.json";
+                Notification.show("Gry zostały pomyślnie wyeksportowane! Plik został zapisany w: " + fullPath)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                dialog.close();
+            } catch (Exception ex) {
+                Notification.show("Błąd podczas eksportu: " + ex.getMessage())
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        });
+        exportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        Button cancelButton = new Button("Anuluj", e -> dialog.close());
+
+        VerticalLayout formLayout = new VerticalLayout(locationCombo, customPathField, infoLabel);
+        formLayout.setPadding(false);
+
+        dialog.add(formLayout);
+        dialog.getFooter().add(cancelButton, exportButton);
+        dialog.open();
     }
 
     @Override

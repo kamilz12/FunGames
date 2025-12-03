@@ -265,7 +265,7 @@ public class GameRestService {
         throw new RuntimeException(errorMsg);
     }
 
-    public void exportGames() throws Exception {
+    public void exportGames(String customPath) throws Exception {
         String token = SecurityContextHolder.getToken();
         if (token == null) {
             throw new RuntimeException("Brak tokenu autoryzacyjnego. Zaloguj się ponownie.");
@@ -290,7 +290,7 @@ public class GameRestService {
             }
 
             byte[] fileData = response.body();
-            downloadFile(fileData, fileName);
+            downloadFile(fileData, fileName, customPath);
         } else {
             String errorBody = new String(response.body());
             try {
@@ -302,11 +302,20 @@ public class GameRestService {
         }
     }
 
-    private void downloadFile(byte[] fileData, String fileName) {
+    private void downloadFile(byte[] fileData, String fileName, String customPath) {
         try {
-            java.nio.file.Path downloadsPath = java.nio.file.Paths.get(System.getProperty("user.home"), "Downloads", fileName);
-            java.nio.file.Files.write(downloadsPath, fileData);
-            System.out.println("Plik został zapisany w: " + downloadsPath.toString());
+            java.nio.file.Path targetPath;
+            if (customPath != null && !customPath.trim().isEmpty()) {
+                targetPath = java.nio.file.Paths.get(customPath, fileName);
+            } else {
+                targetPath = java.nio.file.Paths.get(System.getProperty("user.home"), "Downloads", fileName);
+            }
+
+            // Utwórz katalog jeśli nie istnieje
+            java.nio.file.Files.createDirectories(targetPath.getParent());
+
+            java.nio.file.Files.write(targetPath, fileData);
+            System.out.println("Plik został zapisany w: " + targetPath);
         } catch (Exception e) {
             throw new RuntimeException("Błąd zapisywania pliku: " + e.getMessage());
         }
