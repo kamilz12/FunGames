@@ -1,130 +1,124 @@
-# FunGames - System Zarządzania Grami
+# FunGames - Game Management System
 
-## 📋 Opis Projektu
+## 📋 Project Description
 
-FunGames to kompleksowy system zarządzania grami wideo zbudowany w architekturze REST API z wykorzystaniem Spring Boot i
-Vaadin. Aplikacja umożliwia przeglądanie, zarządzanie i recenzowanie gier z podziałem na gatunki, platformy i wydawców.
+FunGames is a comprehensive video game management system built on a REST API architecture using Spring Boot and Vaadin. The application allows users to browse, manage, and review games, categorized by genre, platform, and publisher.
 
-## 🎯 Funkcjonalności
+## 🎯 Features
 
-### Dla użytkowników:
+### For Users:
 
-- 🔐 Rejestracja i logowanie z JWT authentication
-- 🎮 Przeglądanie katalogu gier
-- 🔍 Zaawansowane wyszukiwanie (tytuł, gatunek, platforma, rok, ocena)
-- 📚 Prywatna biblioteka gier
-- ⭐ Dodawanie recenzji i ocen
-- 📊 Przeglądanie średnich ocen gier
+  * 🔐 Registration and login with **JWT authentication**
+  * 🎮 Browsing the game catalog
+  * 🔍 Advanced search (title, genre, platform, year, rating)
+  * 📚 Private game library
+  * ⭐ Adding reviews and ratings
+  * 📊 Viewing games' average ratings
 
-### Dla administratorów:
+### For Administrators:
 
-- ➕ Dodawanie nowych gier, gatunków, platform, wydawców
-- ✏️ Edycja istniejących zasobów
-- 🗑️ Usuwanie zasobów
-- 📈 Zarządzanie całym systemem
+  * ➕ Adding new games, genres, platforms, publishers
+  * ✏️ Editing existing resources
+  * 🗑️ Deleting resources
+  * 📈 Managing the entire system
 
-## 🏗️ Architektura
+## 🏗️ Architecture
 
-### Technologie:
+### Technologies:
 
-- **Backend:** Spring Boot 3.x, Java 17+
-- **Frontend:** Vaadin Flow
-- **Bezpieczeństwo:** Spring Security + JWT
-- **Baza danych:** PostgreSQL (produkcja), H2 (testy)
-- **ORM:** Spring Data JPA + Hibernate
-- **Testy:** JUnit 5, Mockito, Spring Boot Test
-- **Build:** Gradle
-- **Kontenery:** Docker + Docker Compose
+  * **Backend:** Spring Boot 3.x, Java 17+
+  * **Frontend:** Vaadin Flow
+  * **Security:** Spring Security + JWT
+  * **Database:** PostgreSQL (production), H2 (testing)
+  * **ORM:** Spring Data JPA + Hibernate
+  * **Tests:** JUnit 5, Mockito, Spring Boot Test
+  * **Build:** Gradle
+  * **Containers:** Docker + Docker Compose
 
-### Struktura warstwowa:
+### Layered Structure:
 
 ```
 ┌─────────────────────────────────┐
-│     Frontend (Vaadin)           │
+│     Frontend (Vaadin)           │
 ├─────────────────────────────────┤
-│     Controllers (REST API)      │
+│     Controllers (REST API)      │
 ├─────────────────────────────────┤
-│     Services (Logika biznesowa) │
+│     Services (Business Logic)   │
 ├─────────────────────────────────┤
-│     Repositories (Dostęp do DB) │
+│     Repositories (DB Access)    │
 ├─────────────────────────────────┤
-│     Database (PostgreSQL)       │
+│     Database (PostgreSQL)       │
 └─────────────────────────────────┘
 ```
 
-## 📦 Podział na Moduły
+## 📦 Module Breakdown
 
 ### Backend Modules:
 
 ```
 com.zpwj.fungames
-├── Controller/          # REST API endpoints
-├── Services/           # Logika biznesowa
-├── Repository/         # Warstwa dostępu do danych
-├── Model/             # Encje JPA
-├── Request/           # DTOs dla żądań
-├── Response/          # DTOs dla odpowiedzi
-├── Security/          # Konfiguracja JWT & Spring Security
-├── config/            # Konfiguracje aplikacji
-└── exception/         # Globalna obsługa wyjątków
+├── Controller/          # REST API endpoints
+├── Services/           # Business Logic
+├── Repository/         # Data Access Layer
+├── Model/             # JPA Entities
+├── Request/           # Request DTOs
+├── Response/          # Response DTOs
+├── Security/          # JWT & Spring Security configuration
+├── config/            # Application configurations
+└── exception/         # Global exception handling
 ```
 
-## 🔧 Uruchomienie Projektu
+## 🔧 Project Setup
 
-### Wymagania:
+### Requirements:
 
-- Java 17+ (na potrzeby developmentu oraz uruchamiania testów)
-- Gradle 8+ (budowanie artefaktów)
-- Docker + Docker Compose (obowiązkowe do uruchomienia środowiska z bazą PostgreSQL)
+  * Java 17+ (for development and running tests)
+  * Gradle 8+ (building artifacts)
+  * Docker + Docker Compose (mandatory for running the environment with PostgreSQL database)
 
-> ℹ️ Aplikacja korzysta z PostgreSQL. Ze względu na zależności sieciowe i inicjalizację schematu dostęp do pełnej
-> funkcjonalności jest możliwy wyłącznie poprzez środowisko uruchomione komendą `docker-compose up`.
+> ℹ️ The application uses PostgreSQL. Due to network dependencies and schema initialization, full functionality is only available through the environment launched with the `docker-compose up` command.
 
-### Uruchomienie za pomocą Docker Compose:
+### Launching with Docker Compose:
 
 ```bash
 docker compose up
 ```
 
-Po podniesieniu kontenerów backend i frontend Vaadin są dostępne pod `http://localhost:8080/login`.
+After the containers are up, the backend and Vaadin frontend are available at `http://localhost:8080/login`.
 
-### Dostęp do aplikacji:
+### Application Access:
 
-- **Frontend Vaadin:** http://localhost:8080 (ekran logowania: `/login`)
-- **REST API:** http://localhost:8080/api
-- **Swagger UI:** http://localhost:8080/api/swagger-ui.html - dokumentacja API
+  * **Vaadin Frontend:** http://localhost:8080 (login screen: `/login`)
+  * **REST API:** http://localhost:8080/api
+  * **Swagger UI:** http://localhost:8080/api/swagger-ui.html - API documentation
 
-### Domyślne konta:
+### Default Accounts:
 
-- **Admin:** `admin` / `admin123`
+  * **Admin:** `admin` / `admin123`
 
-## 🔐 Bezpieczeństwo
+## 🔐 Security
 
-- **JWT Authentication** - tokeny JWT
-- **Role-based Authorization** - ADMIN, USER
-- **Password Encryption** - BCrypt
-- **Spring Security** - konfiguracja bezpieczeństwa
-- **@PreAuthorize** - kontrola dostępu na poziomie metod
+  * **JWT Authentication** - JWT tokens
+  * **Role-based Authorization** - ADMIN, USER
+  * **Password Encryption** - BCrypt
+  * **Spring Security** - security configuration
+  * **@PreAuthorize** - method-level access control
 
-## 🤝 Wkład zespołu
+## 🤝 Team Contribution
 
-- **Sebastian Żurawski:** Projekt architektury backendu, funkcje użytkownika (rejestracja, recenzje, oceny,
-  wyszukiwanie), zarządzanie katalogiem gier (dodawanie/edycja/usuwanie), integracja repozytoriów z PostgreSQL, zestaw
-  testów usług i API administratora.
-- **Kamil Ziółkowski:** Widoki Vaadin (logowanie `/login`, moduły autoryzacji (JWT, Spring Security), katalog gier,
-  biblioteka użytkownika), konfiguracja Docker/Docker Compose wraz z bazą, przygotowanie dokumentacji użytkownika i
-  harmonogramu, konfiguracja Swaggera.
+  * **Sebastian Żurawski:** Backend architecture design, user features (registration, reviews, ratings, search), game catalog management (add/edit/delete), repository integration with PostgreSQL, set of administrator service and API tests.
+  * **Kamil Ziółkowski:** Vaadin views (login `/login`, authorization modules (JWT, Spring Security), game catalog, user library), Docker/Docker Compose configuration including the database, preparation of user documentation and schedule, Swagger configuration.
 
-## 🗓️ Harmonogram Rozwoju
+## 🗓️ Development Schedule
 
-| Etap                   | Czas trwania | Kluczowe zadania                                                                                                     | Zależności                  | Efekt końcowy                                                    |
-|------------------------|--------------|----------------------------------------------------------------------------------------------------------------------|-----------------------------|------------------------------------------------------------------|
-| Analiza i planowanie   | 2 tygodnie   | Warsztaty produktowe, model dziedzinowy, user stories i backlog, architektura wysokiego poziomu                      | Brak                        | Zatwierdzony zakres, priorytety i artefakty analityczne          |
-| Fundament backendu     | 2 tygodnie   | Implementacja kontrolerów, serwisów i repozytoriów `src/main/java`, migracje DB, kontrakty API, pierwsze testy usług | Backlog z etapu analizy     | Działające REST API z testową bazą i spójnymi DTO                |
-| Moduły Vaadin          | 2 tygodnie   | Widoki katalogu, biblioteki i recenzji w `src/main/frontend`, integracja z API, UX/UI                                | Stabilne endpointy backendu | Spójny interfejs pokrywający scenariusze użytkownika             |
-| Bezpieczeństwo i testy | 2 tygodnie   | Konfiguracja Spring Security/JWT, testy integracyjne i jednostkowe w `src/test/java`, pokrycie ról, audyt uprawnień  | Działający backend i UI     | Utwardzona autoryzacja, raporty pokrycia i pipeline testowy      |
-| Wdrożenie i monitoring | 2 tygodnie   | Optymalizacja `Dockerfile` i `docker-compose.yml`, CI/CD, logowanie/monitoring, alerty                               | Ukończone funkcje i testy   | Środowisko produkcyjne z obserwowalnością i planem utrzymaniowym |
+| Stage                  | Duration     | Key Tasks                                                                                                           | Dependencies                | Final Outcome                                                    |
+|------------------------|--------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|------------------------------------------------------------------|
+| Analysis & Planning    | 2 weeks      | Product workshops, domain model, user stories and backlog, high-level architecture                                                        | None                        | Approved scope, priorities, and analytical artifacts            |
+| Backend Foundation     | 2 weeks      | Implementation of controllers, services, and repositories in `src/main/java`, DB migrations, API contracts, initial service tests            | Backlog from analysis stage | Working REST API with a test database and consistent DTOs        |
+| Vaadin Modules         | 2 weeks      | Catalog, library, and review views in `src/main/frontend`, API integration, UX/UI                                                        | Stable backend endpoints    | Consistent interface covering user scenarios                   |
+| Security & Testing     | 2 weeks      | Spring Security/JWT configuration, integration and unit tests in `src/test/java`, role coverage, permission audit                        | Working backend and UI      | Hardened authorization, coverage reports, and testing pipeline  |
+| Deployment & Monitoring| 2 weeks      | Optimization of `Dockerfile` and `docker-compose.yml`, CI/CD, logging/monitoring, alerting                                        | Completed features and tests| Production environment with observability and maintenance plan  |
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
-Projekt stworzony jako projekt zaliczeniowy z zastosowaniem najlepszych praktyk programowania.
+Project created as a course-completion project applying best programming practices.
