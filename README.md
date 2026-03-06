@@ -108,17 +108,8 @@ After the containers are up, the backend and Vaadin frontend are available at `h
 
   * **Sebastian Żurawski:** Backend architecture design, user features (registration, reviews, ratings, search), game catalog management (add/edit/delete), repository integration with PostgreSQL, set of administrator service and API tests.
   * **Kamil Ziółkowski:** Vaadin views (login `/login`, authorization modules (JWT, Spring Security), game catalog, user library), Docker/Docker Compose configuration including the database, preparation of user documentation and schedule, Swagger configuration.
-
-## 🗓️ Development Schedule
-
-| Stage                  | Duration     | Key Tasks                                                                                                           | Dependencies                | Final Outcome                                                    |
-|------------------------|--------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|------------------------------------------------------------------|
-| Analysis & Planning    | 2 weeks      | Product workshops, domain model, user stories and backlog, high-level architecture                                                        | None                        | Approved scope, priorities, and analytical artifacts            |
-| Backend Foundation     | 2 weeks      | Implementation of controllers, services, and repositories in `src/main/java`, DB migrations, API contracts, initial service tests            | Backlog from analysis stage | Working REST API with a test database and consistent DTOs        |
-| Vaadin Modules         | 2 weeks      | Catalog, library, and review views in `src/main/frontend`, API integration, UX/UI                                                        | Stable backend endpoints    | Consistent interface covering user scenarios                   |
-| Security & Testing     | 2 weeks      | Spring Security/JWT configuration, integration and unit tests in `src/test/java`, role coverage, permission audit                        | Working backend and UI      | Hardened authorization, coverage reports, and testing pipeline  |
-| Deployment & Monitoring| 2 weeks      | Optimization of `Dockerfile` and `docker-compose.yml`, CI/CD, logging/monitoring, alerting                                        | Completed features and tests| Production environment with observability and maintenance plan  |
+|
 
 ## 👨‍💻 Author
 
-Project created as a course-completion project applying best programming practices.
+Project created as a project applying best programming practices.
